@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Together">
-<meta name="theme-color" content="#1b1112">
+<meta name="theme-color" content="#1f1208">
 <title>Together</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap">
 <style>
@@ -14,11 +14,11 @@
 
 /* ===== ЦВЕТА: меняйте здесь ===== */
 :root {
-  --fon: #1b1112;
-  --panel: #362123;
-  --kartochka: #dcbcb6;
-  --tekst: #f1dcd7;
-  --tekst-temny: #2a1819;
+  --fon: #1f1208;
+  --panel: #3f2510;
+  --kartochka: #f6c98a;
+  --tekst: #ffe9c7;
+  --tekst-temny: #2d1705;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--fon); color: var(--tekst); font-family: "Driagwa", "Cormorant Garamond", Georgia, serif; font-size: 18px; }
@@ -51,9 +51,13 @@ nav button { background: none; color: var(--tekst); font-size: 13px; flex: 1; ma
 .menu small { display: block; font-size: 15px; font-weight: 500; opacity: .75; }
 svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .menu .round svg { width: 40px; height: 40px; }
+#msg { position: fixed; top: env(safe-area-inset-top); left: 0; right: 0; z-index: 1; background: var(--kartochka); color: var(--tekst-temny); padding: 12px; text-align: center; }
+#msg:empty { display: none; }
+.banner { display: block; width: 100%; height: 190px; object-fit: cover; border-radius: 22px; margin-bottom: 14px; }
 </style>
 </head>
 <body>
+<div id="msg" role="status"></div>
 <main id="screen"></main>
 <nav></nav>
 
@@ -74,11 +78,14 @@ document.querySelector('nav').innerHTML = [['home', 'Главная'], ['lists',
 
 /* ===== КАРТИНКИ И ПОДПИСИ ГЛАВНОГО ЭКРАНА ===== */
 const MENU = [
-  ['places', '<img src="place.jpg" alt="">', 'Места, прогулки, события'],
+  ['places', '<img src="field.jpg" alt="">', 'Места, прогулки, события'],
   ['recipes', '<img src="food.jpg" alt="">', 'Рецепты и идеи'],
-  ['mood', `<span class="round">${ICONS.mood}</span>`, 'И усталость тоже ♡'],
-  ['tasks', `<span class="round">${ICONS.tasks}</span>`, 'Не забыть о главном']
+  ['mood', '<img src="suns.jpg" alt="">', 'И усталость тоже ♡'],
+  ['tasks', '<img src="hands.jpg" alt="">', 'Не забыть о главном']
 ];
+
+// Картинка вверху каждого раздела: можно заменить на свою
+const BANNERS = { places: 'field.jpg', recipes: 'hands.jpg', mood: 'suns.jpg', tasks: 'love.jpg', lists: 'cats.jpg', photos: 'stars.jpg' };
 
 /* ===== РАЗДЕЛЫ =====
    Чтобы добавить поле, допишите строку в fields:
@@ -155,12 +162,20 @@ async function load() {
   loadedAt = Date.now();
 }
 
+// Сообщение вверху экрана (нажмите, чтобы закрыть)
+function message(text) {
+  const box = document.getElementById('msg');
+  box.textContent = text;
+  box.onclick = () => box.textContent = '';
+}
+
 // Выполняет действие, показывает ошибку и обновляет экран
 async function run(action) {
-  try { await action(); await load(); }
+  message('Подождите…');
+  try { await action(); await load(); message(''); }
   catch (e) {
     const ru = { 'Invalid login credentials': 'Неверная почта или пароль', 'User already registered': 'Эта почта уже зарегистрирована: нажмите «Войти»' };
-    alert(ru[e.message] || e.message);
+    message(ru[e.message] || 'Ошибка: ' + e.message);
   }
   show(session && couple ? current : 'settings');
 }
@@ -176,7 +191,7 @@ function show(screen) {
   const el = document.getElementById('screen');
 
   if (screen === 'home') {
-    el.innerHTML = '<h1 class="logo">Together ♡</h1><img class="cats" src="cats.jpg" alt="Два спящих котика">' +
+    el.innerHTML = '<h1 class="logo">Together ♡</h1><img class="cats" src="love.jpg" alt="Двое бегут, держась за руки">' +
       MENU.map(([key, picture, hint]) =>
         `<button class="big menu" onclick="show('${key}')">${picture}
           <span class="text">${SECTIONS[key].title}<small>${hint}</small></span> ›</button>`).join('') +
@@ -212,13 +227,13 @@ function show(screen) {
     return `<label>${label}<input name="${name}" type="${type}" ${extra} ${required}></label>`;
   }).join('');
 
-  el.innerHTML = `<h1>${s.title}</h1>
+  el.innerHTML = `<img class="banner" src="${BANNERS[screen]}" alt=""><h1>${s.title}</h1>
     <div class="${s.grid ? 'grid' : ''}">${cards || '<p>Пока пусто ♡</p>'}</div>
     <form onsubmit="addItem(event)">${inputs}<button class="big">＋ Добавить</button></form>`;
 }
 
 function settingsScreen() {
-  if (!session) return `<h1 class="logo">Together ♡</h1><img class="cats" src="cats.jpg" alt="">
+  if (!session) return `<h1 class="logo">Together ♡</h1><img class="cats" src="stars.jpg" alt="">
     <form onsubmit="enter(event)">
       <label>Почта<input name="email" type="email" autocomplete="email" required></label>
       <label>Пароль (от 6 символов)<input name="password" type="password" minlength="6" required></label>
@@ -273,8 +288,7 @@ function logout() {
   });
 }
 function createCouple() {
-  if (confirm('Создать новую пару? Если партнёр уже прислал код, нажмите «Отмена» и введите его.'))
-    run(() => api('/rest/v1/rpc/create_couple', 'POST', {}));
+  run(() => api('/rest/v1/rpc/create_couple', 'POST', {}));
 }
 function joinCouple(event) {
   event.preventDefault();
