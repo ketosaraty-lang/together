@@ -5,55 +5,78 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Together">
-<meta name="theme-color" content="#1f1208">
+<meta name="theme-color" content="#38251C">
 <title>Together</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Cormorant+Garamond:wght@500;600&display=swap">
 <style>
 /* ===== ШРИФТ: файл driagwa.ttf должен лежать рядом с index.html ===== */
 @font-face { font-family: "Driagwa"; src: url("driagwa.ttf"); font-display: swap; }
 
-/* ===== ЦВЕТА: меняйте здесь ===== */
+/* ===== ПАЛИТРА «ТЁПЛЫЙ ЗАКАТ»: меняйте здесь ===== */
 :root {
-  --fon: #1f1208;
-  --panel: #3f2510;
-  --kartochka: #f6c98a;
-  --tekst: #ffe9c7;
-  --tekst-temny: #2d1705;
+  --shokolad: #38251C;
+  --kofe: #563A29;
+  --terrakota: #A65E2E;
+  --med: #D58A36;
+  --zoloto: #F2B968;
+  --slivki: #F4D6B0;
+  --pesok: #D9B58C;
+  --oliva: #777044;
+  --accent: var(--med); /* у каждого раздела свой, см. ACCENTS */
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--fon); color: var(--tekst); font-family: "Driagwa", "Cormorant Garamond", Georgia, serif; font-size: 18px; }
-main { max-width: 480px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 16px 100px; }
-h1 { font-weight: normal; }
-button, input, textarea, select { font: inherit; font-size: 16px; border-radius: 14px; border: 0; padding: 12px; }
-input, textarea, select { width: 100%; margin-bottom: 8px; background: var(--panel); color: var(--tekst); }
-button { background: var(--kartochka); color: var(--tekst-temny); cursor: pointer; }
-.big { display: block; width: 100%; text-align: left; margin-bottom: 12px; padding: 20px; font-size: 19px; }
-.card { background: var(--kartochka); color: var(--tekst-temny); border-radius: 18px; padding: 12px; margin-bottom: 10px; display: flex; gap: 12px; align-items: center; }
+body { margin: 0; min-height: 100vh; color: var(--slivki); font-family: "Driagwa", "Cormorant Garamond", Georgia, serif; font-size: 18px;
+  background: linear-gradient(var(--shokolad) 55%, var(--kofe)) fixed; }
+main { max-width: 480px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 16px 100px; }
+h1 { font-weight: 600; text-align: center; font-size: 28px; }
+h1::after { content: " ✦"; color: var(--accent); }
+button, input, textarea, select { font: inherit; font-size: 16px; border-radius: 14px; border: 1px solid var(--terrakota); padding: 12px; }
+input, textarea, select { width: 100%; margin-bottom: 8px; background: rgba(86,58,41,.88); color: var(--slivki); }
+button { background: var(--med); color: var(--shokolad); border-color: var(--med); cursor: pointer; }
+button:active { background: var(--terrakota); }
+.big { display: block; width: 100%; text-align: center; margin-bottom: 12px; padding: 16px; font-weight: 600; }
+.card { background: var(--slivki); color: var(--shokolad); border-left: 6px solid var(--accent); border-radius: 18px; padding: 12px; margin-bottom: 10px; display: flex; gap: 12px; align-items: center; }
 .card img { width: 84px; height: 84px; object-fit: cover; border-radius: 12px; }
 .card div { flex: 1; overflow-wrap: anywhere; }
 .card a { color: inherit; }
 .done div { text-decoration: line-through; opacity: .6; }
 form { margin: 20px 0; }
-label { display: block; margin: 4px 0; }
+label { display: block; margin: 4px 0; color: var(--pesok); }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
-nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; background: var(--panel); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); }
-nav button { background: none; color: var(--tekst); font-size: 13px; flex: 1; max-width: 110px; }
-/* ===== ГЛАВНЫЙ ЭКРАН ===== */
-.logo { text-align: center; font-size: 40px; margin: 0 0 8px; }
-.cats { display: block; width: 100%; border-radius: 22px; margin-bottom: 14px;
-  -webkit-mask-image: radial-gradient(ellipse at center, #000 62%, transparent 100%);
-  mask-image: radial-gradient(ellipse at center, #000 62%, transparent 100%); }
-.menu { display: flex; align-items: center; gap: 14px; padding: 14px; font-size: 21px; font-weight: 600; line-height: 1.1; }
-.menu img, .menu .round { width: 68px; height: 68px; border-radius: 12px; object-fit: cover; flex: none; }
-.menu .round { display: grid; place-items: center; }
-.menu span.text { flex: 1; }
-.menu small { display: block; font-size: 15px; font-weight: 500; opacity: .75; }
+nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 24px; background: rgba(56,37,28,.96); border-top: 1px solid var(--terrakota); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+nav button { background: none; border: 0; color: var(--pesok); font-size: 13px; flex: 1; max-width: 120px; padding: 6px; }
+nav button.active { color: var(--zoloto); }
 svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-.menu .round svg { width: 40px; height: 40px; }
-#msg { position: fixed; top: env(safe-area-inset-top); left: 0; right: 0; z-index: 1; background: var(--kartochka); color: var(--tekst-temny); padding: 12px; text-align: center; }
+nav .bow { width: 56px; height: 36px; color: var(--zoloto); }
+
+/* ===== ГЛАВНЫЙ ЭКРАН ===== */
+.hero { position: relative; margin: calc(-16px - env(safe-area-inset-top)) -16px 8px; }
+.hero img { display: block; width: 100%; height: 300px; object-fit: cover; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(56,37,28,.35), transparent 45%, var(--shokolad)); }
+.logo { position: absolute; z-index: 1; left: 20px; top: calc(18px + env(safe-area-inset-top)); margin: 0; font-family: "Caveat", cursive; font-size: 48px; font-weight: 500; }
+.logo::after { content: ""; }
+.hero .gear { position: absolute; z-index: 1; right: 14px; top: calc(22px + env(safe-area-inset-top)); background: none; border: 0; color: var(--slivki); }
+.fly { position: absolute; z-index: 1; color: var(--zoloto); filter: drop-shadow(0 0 6px var(--zoloto)); }
+.menu { display: flex; align-items: center; gap: 14px; padding: 10px; text-align: left; background: rgba(86,58,41,.88); color: var(--slivki); border-color: var(--terrakota); font-size: 20px; line-height: 1.15; }
+.menu img { width: 70px; height: 70px; border-radius: 12px; object-fit: cover; flex: none; }
+.menu span.text { flex: 1; }
+.menu small { display: block; font-size: 15px; font-weight: 500; color: var(--pesok); }
+.cats { display: block; width: 100%; border-radius: 22px; margin-bottom: 14px; }
+
+/* ===== РАЗДЕЛЫ ===== */
+.banner { display: block; width: 100%; height: 170px; object-fit: cover; border-radius: 22px; }
+.flowers { display: block; width: calc(100% + 32px); margin: 0 -16px -20px; height: 160px; object-fit: cover; object-position: bottom; opacity: .75;
+  -webkit-mask-image: linear-gradient(transparent, #000 60%); mask-image: linear-gradient(transparent, #000 60%); }
+.faces { display: flex; justify-content: space-between; margin-bottom: 12px; }
+.faces label { text-align: center; font-size: 13px; }
+.faces input { position: absolute; opacity: 0; width: 1px; }
+.faces span { display: block; width: 48px; height: 48px; margin: 0 auto 4px; border-radius: 50%; background: var(--kofe); font-size: 28px; line-height: 48px; filter: sepia(.6); }
+.faces input:checked + span { background: var(--zoloto); filter: none; box-shadow: 0 0 14px var(--zoloto); }
+input[type=range] { accent-color: var(--med); background: none; border: 0; padding: 0; }
+.ends { display: flex; justify-content: space-between; font-size: 14px; }
+#msg { position: fixed; top: env(safe-area-inset-top); left: 0; right: 0; z-index: 2; background: var(--slivki); color: var(--shokolad); padding: 12px; text-align: center; }
 #msg:empty { display: none; }
-.banner { display: block; width: 100%; height: 190px; object-fit: cover; border-radius: 22px; margin-bottom: 14px; }
 </style>
 </head>
 <body>
@@ -69,19 +92,27 @@ const ICONS = {
   lists: icon('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1 1 2-2M8 15l1 1 2-2M14 8h3M14 15h3"/>'),
   photos: icon('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="M4 18l5-5 4 4 3-3 5 5"/>'),
   settings: icon('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),
+  account: icon('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>'),
   mood: icon('<circle cx="12" cy="12" r="9"/><path d="M8 14q4 4 8 0M9 9v1M15 9v1"/>'),
   tasks: icon('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h1M12 14h1M16 14h1M8 17h1M12 17h1"/>')
 };
 
-document.querySelector('nav').innerHTML = [['home', 'Главная'], ['lists', 'Списки'], ['photos', 'Фото'], ['settings', 'Настройки']]
-  .map(([key, label]) => `<button onclick="show('${key}')">${ICONS[key]}<br>${label}</button>`).join('');
+const BOW = '<svg class="bow" viewBox="0 0 56 36"><path d="M28 14C18 2 4 4 8 14s14 4 20 0c10-12 24-10 20 0s-14 4-20 0M27 16l-8 17M29 16l8 17"/></svg>';
+const BUTTERFLY = '<svg viewBox="0 0 24 24"><path d="M12 8c-3-6-10-6-9 0 0 4 4 5 7 4-5 1-5 8-1 8 2 0 3-3 3-6 0 3 1 6 3 6 4 0 4-7-1-8 3 1 7 0 7-4 1-6-6-6-9 0zM12 8v9"/></svg>';
+
+document.querySelector('nav').innerHTML = [['home', ICONS.lists, 'Списки'], ['photos', ICONS.photos, 'Наши фото'], ['settings', ICONS.account, 'Аккаунт']]
+  .map(([key, picture, label]) => `<button data-screen="${key}" onclick="show('${key}')">${picture}<br>${label}</button>`).join('');
+
+// Дополнительный цвет каждого раздела
+const ACCENTS = { places: '#D58A36', recipes: '#C58A55', mood: '#E8A66D', tasks: '#B87846', photos: '#F2B968', lists: '#777044' };
 
 /* ===== КАРТИНКИ И ПОДПИСИ ГЛАВНОГО ЭКРАНА ===== */
 const MENU = [
   ['places', '<img src="field.jpg" alt="">', 'Места, прогулки, события'],
   ['recipes', '<img src="food.jpg" alt="">', 'Рецепты и идеи'],
   ['mood', '<img src="suns.jpg" alt="">', 'И усталость тоже ♡'],
-  ['tasks', '<img src="hands.jpg" alt="">', 'Не забыть о главном']
+  ['tasks', '<img src="love.jpg" alt="">', 'Не забыть о главном'],
+  ['lists', '<img src="hands.jpg" alt="">', 'Что купить и что придумать']
 ];
 
 // Картинка вверху каждого раздела: можно заменить на свою
@@ -98,13 +129,13 @@ const SECTIONS = {
     ['name', 'Название блюда', 'text'], ['link', 'Ссылка на рецепт', 'url'], ['photo', 'Фото', 'file'] ] },
   mood: { title: 'Настроение и энергия', fields: [
     ['name', 'Кто', 'text'],
-    ['mood', 'Настроение', 'select', ['Отлично', 'Хорошо', 'Нормально', 'Так себе', 'Плохо']],
-    ['energy', 'Энергия', 'select', ['Бодрость', 'Средне', 'Усталость']],
+    ['mood', 'Настроение', 'faces', [['Плохо', '😞'], ['Так себе', '😕'], ['Нормально', '🙂'], ['Хорошо', '😊'], ['Отлично', '🥰']]],
+    ['energy', 'Уровень энергии', 'range'],
     ['note', 'Комментарий', 'text'] ] },
   tasks: { title: 'Совместные дела', check: true, fields: [
     ['name', 'Название дела', 'text'], ['note', 'Описание', 'text'],
     ['date', 'Дата', 'date'], ['time', 'Время (если нужно)', 'time'] ] },
-  lists: { title: 'Списки', check: true, fields: [
+  lists: { title: 'Покупки и идеи', check: true, fields: [
     ['name', 'Что добавить', 'text'],
     ['type', 'Список', 'select', ['Покупки', 'Идеи']] ] },
   photos: { title: 'Наши фото', grid: true, fields: [ ['photo', 'Фото с прогулки', 'file'] ] }
@@ -188,10 +219,14 @@ function safe(s) {
 /* ===== ЭКРАНЫ ===== */
 function show(screen) {
   current = screen;
+  document.documentElement.style.setProperty('--accent', ACCENTS[screen] || '#D58A36');
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.screen === (['photos', 'settings'].includes(screen) ? screen : 'home')));
   const el = document.getElementById('screen');
 
   if (screen === 'home') {
-    el.innerHTML = '<h1 class="logo">Together ♡</h1><img class="cats" src="love.jpg" alt="Двое бегут, держась за руки">' +
+    el.innerHTML = `<div class="hero"><img src="field.jpg" alt="Закат над полем ромашек">
+        <h1 class="logo">Together ♡</h1>
+        <span class="fly" style="right:48px;top:110px">${BUTTERFLY}</span><span class="fly" style="left:36px;top:130px">✦</span></div>` +
       MENU.map(([key, picture, hint]) =>
         `<button class="big menu" onclick="show('${key}')">${picture}
           <span class="text">${SECTIONS[key].title}<small>${hint}</small></span> ›</button>`).join('') +
@@ -211,7 +246,7 @@ function show(screen) {
     const lines = s.fields.filter(f => f[0] !== 'photo' && f[0] !== 'name').map(f => {
       const v = item[f[0]];
       if (f[0] === 'link') return /^https?:\/\//i.test(v) ? `<a href="${safe(v)}" target="_blank">Перейти к рецепту</a>` : '— нет ссылки';
-      return v ? safe(f[1] + ': ' + v) : '';
+      return v ? safe(f[1] + ': ' + v + (f[2] === 'range' && v > 0 ? ' из 5' : '')) : '';
     }).filter(Boolean).join('<br>');
     return `<article class="card ${item.done ? 'done' : ''}">
       ${s.check ? `<button onclick="toggle(${i})">${item.done ? '✓' : '○'}</button>` : ''}
@@ -222,6 +257,9 @@ function show(screen) {
 
   const inputs = s.fields.map(([name, label, type, options]) => {
     if (type === 'select') return `<label>${label}<select name="${name}">${options.map(o => `<option>${o}</option>`).join('')}</select></label>`;
+    if (type === 'faces') return `<div class="faces">${options.map(([text, face]) =>
+      `<label><input type="radio" name="${name}" value="${text}" ${text === 'Нормально' ? 'checked' : ''}><span>${face}</span>${text}</label>`).join('')}</div>`;
+    if (type === 'range') return `<label>${label}<input name="${name}" type="range" min="1" max="5" value="3"><span class="ends"><span>Усталость</span><span>Бодрость</span></span></label>`;
     const extra = type === 'file' ? 'accept="image/*"' : '';
     const required = name === 'name' || s.grid ? 'required' : '';
     return `<label>${label}<input name="${name}" type="${type}" ${extra} ${required}></label>`;
@@ -229,11 +267,12 @@ function show(screen) {
 
   el.innerHTML = `<img class="banner" src="${BANNERS[screen]}" alt=""><h1>${s.title}</h1>
     <div class="${s.grid ? 'grid' : ''}">${cards || '<p>Пока пусто ♡</p>'}</div>
-    <form onsubmit="addItem(event)">${inputs}<button class="big">＋ Добавить</button></form>`;
+    <form onsubmit="addItem(event)">${inputs}<button class="big">${screen === 'mood' ? 'Сохранить' : '＋ Добавить'}</button></form>
+    <img class="flowers" src="field.jpg" alt="">`;
 }
 
 function settingsScreen() {
-  if (!session) return `<h1 class="logo">Together ♡</h1><img class="cats" src="stars.jpg" alt="">
+  if (!session) return `<h1>Together ♡</h1><img class="cats" src="stars.jpg" alt="">
     <form onsubmit="enter(event)">
       <label>Почта<input name="email" type="email" autocomplete="email" required></label>
       <label>Пароль (от 6 символов)<input name="password" type="password" minlength="6" required></label>
@@ -255,7 +294,7 @@ function settingsScreen() {
        <button class="big" onclick="run(async () => {})">Проверить, присоединился ли</button>`
     : '<p>Вы в паре ♡</p><button class="big" onclick="removePartner()">Заменить партнёра</button>';
   const old = oldData() ? '<button class="big" onclick="moveOld()">Перенести старые записи с этого телефона</button>' : '';
-  return `<h1>Настройки</h1>${invite}${old}
+  return `<h1>Аккаунт</h1>${invite}${old}
     <button class="big" onclick="run(async () => {})">Обновить записи</button>${exit}`;
 }
 
@@ -368,7 +407,7 @@ function removeItem(i) {
 
 // Подтягивает записи партнёра, когда вы возвращаетесь в приложение
 document.addEventListener('visibilitychange', () => {
-  const typing = [...document.querySelectorAll('input')].some(i => i.value);
+  const typing = [...document.querySelectorAll('input:not([type=radio]):not([type=range])')].some(i => i.value);
   if (!document.hidden && couple && !typing && Date.now() - loadedAt > 60000) run(async () => {});
 });
 
