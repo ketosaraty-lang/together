@@ -9,6 +9,9 @@
 <title>Together</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap">
 <style>
+/* ===== ШРИФТ: файл driagwa.ttf должен лежать рядом с index.html ===== */
+@font-face { font-family: "Driagwa"; src: url("driagwa.ttf"); font-display: swap; }
+
 /* ===== ЦВЕТА: меняйте здесь ===== */
 :root {
   --fon: #1b1112;
@@ -18,7 +21,7 @@
   --tekst-temny: #2a1819;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--fon); color: var(--tekst); font-family: "Cormorant Garamond", Georgia, serif; font-size: 18px; }
+body { margin: 0; background: var(--fon); color: var(--tekst); font-family: "Driagwa", "Cormorant Garamond", Georgia, serif; font-size: 18px; }
 main { max-width: 480px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 16px 100px; }
 h1 { font-weight: normal; }
 button, input, textarea, select { font: inherit; font-size: 16px; border-radius: 14px; border: 0; padding: 12px; }
@@ -100,14 +103,66 @@ const SECTIONS = {
   photos: { title: 'Наши фото', grid: true, fields: [ ['photo', 'Фото с прогулки', 'file'] ] }
 };
 
-/* ===== ДАННЫЕ (пока хранятся только на этом телефоне) ===== */
-let data = {};
-try { data = JSON.parse(localStorage.getItem('together')) || {}; } catch (e) {}
-let current = 'home';
+/* ===== ОБЩАЯ БАЗА (Supabase) ===== */
+const URL_DB = 'https://uvywdwyegpzgvgtmazfm.supabase.co';
+const KEY = 'sb_publishable_YEakSV4BIkIP0uHMX6mgag_oeNUuu1x'; // публичный ключ, его можно показывать
 
-function save() {
-  try { localStorage.setItem('together', JSON.stringify(data)); return true; }
-  catch (e) { alert('Не удалось сохранить: возможно, память переполнена'); return false; }
+let data = {}, couple = null, members = 0, current = 'home', session = null, loadedAt = 0;
+try { session = JSON.parse(localStorage.getItem('together-session')); } catch (e) {}
+
+function keepSession(s) {
+  session = s;
+  if (s) localStorage.setItem('together-session', JSON.stringify(s));
+  else localStorage.removeItem('together-session');
+}
+
+async function request(path, method, body, token) {
+  const headers = { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=representation' };
+  if (token) headers.Authorization = 'Bearer ' + token;
+  let r;
+  try { r = await fetch(URL_DB + path, { method, headers, body: body && JSON.stringify(body) }); }
+  catch (e) { throw new Error('Нет связи с базой. Проверьте интернет'); }
+  const text = await r.text();
+  const json = text ? JSON.parse(text) : null;
+  if (!r.ok) {
+    const error = new Error(json.msg || json.message || json.error_description || 'Ошибка ' + r.status);
+    error.status = r.status;
+    throw error;
+  }
+  return json;
+}
+
+let refreshing = null;
+async function api(path, method = 'GET', body) {
+  if (session && session.expires_at * 1000 < Date.now() + 60000) {
+    refreshing = refreshing || request('/auth/v1/token?grant_type=refresh_token', 'POST', { refresh_token: session.refresh_token })
+      .then(keepSession)
+      .catch(e => { if (e.status === 400 || e.status === 401) keepSession(null); throw e; })
+      .finally(() => refreshing = null);
+    await refreshing;
+  }
+  return request(path, method, body, session && session.access_token);
+}
+
+async function load() {
+  data = {}; couple = null; members = 0;
+  if (!session) return;
+  couple = (await api('/rest/v1/couples?select=id,invite_code'))[0] || null;
+  if (!couple) return;
+  members = (await api('/rest/v1/members?select=user_id')).length;
+  const rows = await api('/rest/v1/items?select=id,section,data&order=created_at.desc');
+  for (const row of rows) (data[row.section] = data[row.section] || []).push({ ...row.data, id: row.id });
+  loadedAt = Date.now();
+}
+
+// Выполняет действие, показывает ошибку и обновляет экран
+async function run(action) {
+  try { await action(); await load(); }
+  catch (e) {
+    const ru = { 'Invalid login credentials': 'Неверная почта или пароль', 'User already registered': 'Эта почта уже зарегистрирована: нажмите «Войти»' };
+    alert(ru[e.message] || e.message);
+  }
+  show(session && couple ? current : 'settings');
 }
 
 // Защита: введённый текст показывается как текст, а не как код
@@ -129,17 +184,15 @@ function show(screen) {
     return;
   }
 
-  if (screen === 'settings') {
-    el.innerHTML = `<h1>Настройки</h1>
-      <p>Вход по почте и связь двух телефонов добавим следующим шагом.</p>
-      <button onclick="clearAll()">Удалить все записи</button>`;
+  if (screen === 'settings' || !couple) {
+    el.innerHTML = settingsScreen();
     return;
   }
 
   const s = SECTIONS[screen];
   const items = data[screen] || [];
   const cards = items.map((item, i) => {
-    if (s.grid) return `<div><img src="${item.photo}" alt="фото"><button onclick="removeItem(${i})">Удалить</button></div>`;
+    if (s.grid) return `<div><img src="${safe(item.photo)}" alt="фото"><button onclick="removeItem(${i})">Удалить</button></div>`;
     const lines = s.fields.filter(f => f[0] !== 'photo' && f[0] !== 'name').map(f => {
       const v = item[f[0]];
       if (f[0] === 'link') return /^https?:\/\//i.test(v) ? `<a href="${safe(v)}" target="_blank">Перейти к рецепту</a>` : '— нет ссылки';
@@ -147,7 +200,7 @@ function show(screen) {
     }).filter(Boolean).join('<br>');
     return `<article class="card ${item.done ? 'done' : ''}">
       ${s.check ? `<button onclick="toggle(${i})">${item.done ? '✓' : '○'}</button>` : ''}
-      ${item.photo ? `<img src="${item.photo}" alt="фото">` : ''}
+      ${item.photo ? `<img src="${safe(item.photo)}" alt="фото">` : ''}
       <div><b>${safe(item.name)}</b><br>${lines}</div>
       <button onclick="removeItem(${i})">✕</button></article>`;
   }).join('');
@@ -164,6 +217,33 @@ function show(screen) {
     <form onsubmit="addItem(event)">${inputs}<button class="big">＋ Добавить</button></form>`;
 }
 
+function settingsScreen() {
+  if (!session) return `<h1 class="logo">Together ♡</h1><img class="cats" src="cats.jpg" alt="">
+    <form onsubmit="enter(event)">
+      <label>Почта<input name="email" type="email" autocomplete="email" required></label>
+      <label>Пароль (от 6 символов)<input name="password" type="password" minlength="6" required></label>
+      <button class="big" value="login">Войти</button>
+      <button class="big" value="signup">Создать аккаунт</button>
+    </form>`;
+
+  const exit = '<button class="big" onclick="logout()">Выйти из аккаунта</button>';
+  if (!couple) return `<h1>Ваша пара</h1>
+    <p>Создаёт пару только один из вас, второй вводит код.</p>
+    <button class="big" onclick="createCouple()">Создать пару</button>
+    <form onsubmit="joinCouple(event)">
+      <label>Код от партнёра<input name="code" autocapitalize="characters" required></label>
+      <button class="big">Присоединиться</button>
+    </form>${exit}`;
+
+  const invite = members < 2
+    ? `<p>Отправьте партнёру этот код:</p><h2>${safe(couple.invite_code)}</h2>
+       <button class="big" onclick="run(async () => {})">Проверить, присоединился ли</button>`
+    : '<p>Вы в паре ♡</p><button class="big" onclick="removePartner()">Заменить партнёра</button>';
+  const old = oldData() ? '<button class="big" onclick="moveOld()">Перенести старые записи с этого телефона</button>' : '';
+  return `<h1>Настройки</h1>${invite}${old}
+    <button class="big" onclick="run(async () => {})">Обновить записи</button>${exit}`;
+}
+
 // Невыполненные дела с ближайшими датами на главной
 function reminders() {
   const d = new Date();
@@ -175,21 +255,73 @@ function reminders() {
 }
 
 /* ===== ДЕЙСТВИЯ ===== */
+function enter(event) {
+  event.preventDefault();
+  const form = event.target, body = { email: form.email.value.trim(), password: form.password.value };
+  const signup = event.submitter && event.submitter.value === 'signup';
+  run(async () => {
+    const result = await request(signup ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password', 'POST', body);
+    if (!result.access_token) throw new Error('Подтвердите почту, затем нажмите «Войти»');
+    keepSession(result);
+    current = 'home';
+  });
+}
+function logout() {
+  run(async () => {
+    try { await api('/auth/v1/logout?scope=local', 'POST'); } catch (e) {}
+    keepSession(null);
+  });
+}
+function createCouple() {
+  if (confirm('Создать новую пару? Если партнёр уже прислал код, нажмите «Отмена» и введите его.'))
+    run(() => api('/rest/v1/rpc/create_couple', 'POST', {}));
+}
+function joinCouple(event) {
+  event.preventDefault();
+  const code = event.target.code.value;
+  run(() => api('/rest/v1/rpc/join_couple', 'POST', { code }));
+}
+function removePartner() {
+  if (confirm('Отключить партнёра? Старый аккаунт потеряет доступ, появится новый код.'))
+    run(() => api('/rest/v1/rpc/remove_partner', 'POST', {}));
+}
+
+// Записи из прошлой версии приложения, сохранённые только на телефоне
+function oldData() {
+  try { return JSON.parse(localStorage.getItem('together')); } catch (e) { return null; }
+}
+function moveOld() {
+  run(async () => {
+    const old = oldData();
+    for (const section in old) {
+      while (old[section].length) {
+        await api('/rest/v1/items', 'POST', { couple_id: couple.id, section, data: old[section][old[section].length - 1] });
+        old[section].pop();
+        localStorage.setItem('together', JSON.stringify(old));
+      }
+    }
+    localStorage.removeItem('together');
+  });
+}
+
 async function addItem(event) {
   event.preventDefault();
-  const form = event.target, screen = current, item = {};
-  form.querySelector('button').disabled = true;
-  for (const [name, , type] of SECTIONS[screen].fields) {
-    const input = form.elements[name];
-    if (type !== 'file') item[name] = input.value.trim();
-    else if (input.files[0]) {
-      try { item[name] = await shrink(input.files[0]); }
-      catch (e) { alert('Это фото не открылось, выберите другое'); form.querySelector('button').disabled = false; return; }
+  const form = event.target, section = current, item = {};
+  const button = form.querySelector('button');
+  button.disabled = true;
+  try {
+    for (const [name, , type] of SECTIONS[section].fields) {
+      const input = form.elements[name];
+      if (type !== 'file') item[name] = input.value.trim();
+      else if (input.files[0]) item[name] = await shrink(input.files[0]);
     }
+    await api('/rest/v1/items', 'POST', { couple_id: couple.id, section, data: item });
+  } catch (e) {
+    alert('Не получилось добавить: ' + (e.message || 'фото не открылось'));
+    button.disabled = false; // введённое остаётся в форме
+    return;
   }
-  (data[screen] = data[screen] || []).unshift(item);
-  if (!save()) data[screen].shift();
-  if (current === screen) show(screen);
+  run(async () => {});
 }
 
 // Уменьшает фото, чтобы занимало мало места
@@ -210,11 +342,24 @@ function shrink(file) {
   });
 }
 
-function toggle(i) { data[current][i].done = !data[current][i].done; save(); show(current); }
-function removeItem(i) { if (confirm('Удалить?')) { data[current].splice(i, 1); save(); show(current); } }
-function clearAll() { if (confirm('Удалить всё без возможности восстановить?')) { data = {}; save(); show('home'); } }
+function toggle(i) {
+  const { id, ...item } = data[current][i];
+  item.done = !item.done;
+  run(() => api('/rest/v1/items?id=eq.' + id, 'PATCH', { data: item }));
+}
+function removeItem(i) {
+  const id = data[current][i].id;
+  if (confirm('Удалить?')) run(() => api('/rest/v1/items?id=eq.' + id, 'DELETE'));
+}
 
-show('home');
+// Подтягивает записи партнёра, когда вы возвращаетесь в приложение
+document.addEventListener('visibilitychange', () => {
+  const typing = [...document.querySelectorAll('input')].some(i => i.value);
+  if (!document.hidden && couple && !typing && Date.now() - loadedAt > 60000) run(async () => {});
+});
+
+document.getElementById('screen').innerHTML = '<p>Загрузка…</p>';
+run(async () => {});
 </script>
 </body>
 </html>
