@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Together">
+<meta name="theme-color" content="#1b1112">
+<title>Together</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap">
+<style>
+/* ===== ЦВЕТА: меняйте здесь ===== */
+:root {
+  --fon: #1b1112;
+  --panel: #362123;
+  --kartochka: #dcbcb6;
+  --tekst: #f1dcd7;
+  --tekst-temny: #2a1819;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fon); color: var(--tekst); font-family: "Cormorant Garamond", Georgia, serif; font-size: 18px; }
+main { max-width: 480px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 16px 100px; }
+h1 { font-weight: normal; }
+button, input, textarea, select { font: inherit; font-size: 16px; border-radius: 14px; border: 0; padding: 12px; }
+input, textarea, select { width: 100%; margin-bottom: 8px; background: var(--panel); color: var(--tekst); }
+button { background: var(--kartochka); color: var(--tekst-temny); cursor: pointer; }
+.big { display: block; width: 100%; text-align: left; margin-bottom: 12px; padding: 20px; font-size: 19px; }
+.card { background: var(--kartochka); color: var(--tekst-temny); border-radius: 18px; padding: 12px; margin-bottom: 10px; display: flex; gap: 12px; align-items: center; }
+.card img { width: 84px; height: 84px; object-fit: cover; border-radius: 12px; }
+.card div { flex: 1; overflow-wrap: anywhere; }
+.card a { color: inherit; }
+.done div { text-decoration: line-through; opacity: .6; }
+form { margin: 20px 0; }
+label { display: block; margin: 4px 0; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; background: var(--panel); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); }
+nav button { background: none; color: var(--tekst); font-size: 13px; flex: 1; max-width: 110px; }
+/* ===== ГЛАВНЫЙ ЭКРАН ===== */
+.logo { text-align: center; font-size: 40px; margin: 0 0 8px; }
+.cats { display: block; width: 100%; border-radius: 22px; margin-bottom: 14px;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse at center, #000 62%, transparent 100%); }
+.menu { display: flex; align-items: center; gap: 14px; padding: 14px; font-size: 21px; font-weight: 600; line-height: 1.1; }
+.menu img, .menu .round { width: 68px; height: 68px; border-radius: 12px; object-fit: cover; flex: none; }
+.menu .round { display: grid; place-items: center; }
+.menu span.text { flex: 1; }
+.menu small { display: block; font-size: 15px; font-weight: 500; opacity: .75; }
+svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.menu .round svg { width: 40px; height: 40px; }
+</style>
+</head>
+<body>
+<main id="screen"></main>
+<nav></nav>
+
+<script>
+/* ===== ИКОНКИ ===== */
+const icon = paths => `<svg viewBox="0 0 24 24">${paths}</svg>`;
+const ICONS = {
+  home: icon('<path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/>'),
+  lists: icon('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1 1 2-2M8 15l1 1 2-2M14 8h3M14 15h3"/>'),
+  photos: icon('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="M4 18l5-5 4 4 3-3 5 5"/>'),
+  settings: icon('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),
+  mood: icon('<circle cx="12" cy="12" r="9"/><path d="M8 14q4 4 8 0M9 9v1M15 9v1"/>'),
+  tasks: icon('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h1M12 14h1M16 14h1M8 17h1M12 17h1"/>')
+};
+
+document.querySelector('nav').innerHTML = [['home', 'Главная'], ['lists', 'Списки'], ['photos', 'Фото'], ['settings', 'Настройки']]
+  .map(([key, label]) => `<button onclick="show('${key}')">${ICONS[key]}<br>${label}</button>`).join('');
+
+/* ===== КАРТИНКИ И ПОДПИСИ ГЛАВНОГО ЭКРАНА ===== */
+const MENU = [
+  ['places', '<img src="place.jpg" alt="">', 'Места, прогулки, события'],
+  ['recipes', '<img src="food.jpg" alt="">', 'Рецепты и идеи'],
+  ['mood', `<span class="round">${ICONS.mood}</span>`, 'И усталость тоже ♡'],
+  ['tasks', `<span class="round">${ICONS.tasks}</span>`, 'Не забыть о главном']
+];
+
+/* ===== РАЗДЕЛЫ =====
+   Чтобы добавить поле, допишите строку в fields:
+   [имя латиницей, подпись, тип: text / date / time / url / file / select] */
+const SECTIONS = {
+  places: { title: 'Куда можно сходить', fields: [
+    ['name', 'Название места', 'text'], ['address', 'Адрес', 'text'],
+    ['price', 'Стоимость', 'text'], ['date', 'Дата', 'date'], ['photo', 'Фото', 'file'] ] },
+  recipes: { title: 'Что можно приготовить', fields: [
+    ['name', 'Название блюда', 'text'], ['link', 'Ссылка на рецепт', 'url'], ['photo', 'Фото', 'file'] ] },
+  mood: { title: 'Настроение и энергия', fields: [
+    ['name', 'Кто', 'text'],
+    ['mood', 'Настроение', 'select', ['Отлично', 'Хорошо', 'Нормально', 'Так себе', 'Плохо']],
+    ['energy', 'Энергия', 'select', ['Бодрость', 'Средне', 'Усталость']],
+    ['note', 'Комментарий', 'text'] ] },
+  tasks: { title: 'Совместные дела', check: true, fields: [
+    ['name', 'Название дела', 'text'], ['note', 'Описание', 'text'],
+    ['date', 'Дата', 'date'], ['time', 'Время (если нужно)', 'time'] ] },
+  lists: { title: 'Списки', check: true, fields: [
+    ['name', 'Что добавить', 'text'],
+    ['type', 'Список', 'select', ['Покупки', 'Идеи']] ] },
+  photos: { title: 'Наши фото', grid: true, fields: [ ['photo', 'Фото с прогулки', 'file'] ] }
+};
+
+/* ===== ДАННЫЕ (пока хранятся только на этом телефоне) ===== */
+let data = {};
+try { data = JSON.parse(localStorage.getItem('together')) || {}; } catch (e) {}
+let current = 'home';
+
+function save() {
+  try { localStorage.setItem('together', JSON.stringify(data)); return true; }
+  catch (e) { alert('Не удалось сохранить: возможно, память переполнена'); return false; }
+}
+
+// Защита: введённый текст показывается как текст, а не как код
+function safe(s) {
+  return String(s || '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+}
+
+/* ===== ЭКРАНЫ ===== */
+function show(screen) {
+  current = screen;
+  const el = document.getElementById('screen');
+
+  if (screen === 'home') {
+    el.innerHTML = '<h1 class="logo">Together ♡</h1><img class="cats" src="cats.jpg" alt="Два спящих котика">' +
+      MENU.map(([key, picture, hint]) =>
+        `<button class="big menu" onclick="show('${key}')">${picture}
+          <span class="text">${SECTIONS[key].title}<small>${hint}</small></span> ›</button>`).join('') +
+      reminders();
+    return;
+  }
+
+  if (screen === 'settings') {
+    el.innerHTML = `<h1>Настройки</h1>
+      <p>Вход по почте и связь двух телефонов добавим следующим шагом.</p>
+      <button onclick="clearAll()">Удалить все записи</button>`;
+    return;
+  }
+
+  const s = SECTIONS[screen];
+  const items = data[screen] || [];
+  const cards = items.map((item, i) => {
+    if (s.grid) return `<div><img src="${item.photo}" alt="фото"><button onclick="removeItem(${i})">Удалить</button></div>`;
+    const lines = s.fields.filter(f => f[0] !== 'photo' && f[0] !== 'name').map(f => {
+      const v = item[f[0]];
+      if (f[0] === 'link') return /^https?:\/\//i.test(v) ? `<a href="${safe(v)}" target="_blank">Перейти к рецепту</a>` : '— нет ссылки';
+      return v ? safe(f[1] + ': ' + v) : '';
+    }).filter(Boolean).join('<br>');
+    return `<article class="card ${item.done ? 'done' : ''}">
+      ${s.check ? `<button onclick="toggle(${i})">${item.done ? '✓' : '○'}</button>` : ''}
+      ${item.photo ? `<img src="${item.photo}" alt="фото">` : ''}
+      <div><b>${safe(item.name)}</b><br>${lines}</div>
+      <button onclick="removeItem(${i})">✕</button></article>`;
+  }).join('');
+
+  const inputs = s.fields.map(([name, label, type, options]) => {
+    if (type === 'select') return `<label>${label}<select name="${name}">${options.map(o => `<option>${o}</option>`).join('')}</select></label>`;
+    const extra = type === 'file' ? 'accept="image/*"' : '';
+    const required = name === 'name' || s.grid ? 'required' : '';
+    return `<label>${label}<input name="${name}" type="${type}" ${extra} ${required}></label>`;
+  }).join('');
+
+  el.innerHTML = `<h1>${s.title}</h1>
+    <div class="${s.grid ? 'grid' : ''}">${cards || '<p>Пока пусто ♡</p>'}</div>
+    <form onsubmit="addItem(event)">${inputs}<button class="big">＋ Добавить</button></form>`;
+}
+
+// Невыполненные дела с ближайшими датами на главной
+function reminders() {
+  const d = new Date();
+  const today = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const soon = (data.tasks || []).filter(t => !t.done && t.date >= today)
+    .sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
+  return soon.length ? '<h3>Скоро</h3>' + soon.map(t =>
+    `<p>♡ ${safe(t.name)}: ${t.date.split('-').reverse().join('.')} ${safe(t.time)}</p>`).join('') : '';
+}
+
+/* ===== ДЕЙСТВИЯ ===== */
+async function addItem(event) {
+  event.preventDefault();
+  const form = event.target, screen = current, item = {};
+  form.querySelector('button').disabled = true;
+  for (const [name, , type] of SECTIONS[screen].fields) {
+    const input = form.elements[name];
+    if (type !== 'file') item[name] = input.value.trim();
+    else if (input.files[0]) {
+      try { item[name] = await shrink(input.files[0]); }
+      catch (e) { alert('Это фото не открылось, выберите другое'); form.querySelector('button').disabled = false; return; }
+    }
+  }
+  (data[screen] = data[screen] || []).unshift(item);
+  if (!save()) data[screen].shift();
+  if (current === screen) show(screen);
+}
+
+// Уменьшает фото, чтобы занимало мало места
+function shrink(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 700 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = img.width * k;
+      c.height = img.height * k;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      resolve(c.toDataURL('image/jpeg', 0.7));
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+function toggle(i) { data[current][i].done = !data[current][i].done; save(); show(current); }
+function removeItem(i) { if (confirm('Удалить?')) { data[current].splice(i, 1); save(); show(current); } }
+function clearAll() { if (confirm('Удалить всё без возможности восстановить?')) { data = {}; save(); show('home'); } }
+
+show('home');
+</script>
+</body>
+</html>
