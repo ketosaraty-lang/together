@@ -77,6 +77,14 @@ input[type=range] { accent-color: var(--med); background: none; border: 0; paddi
 .ends { display: flex; justify-content: space-between; font-size: 14px; }
 #msg { position: fixed; top: env(safe-area-inset-top); left: 0; right: 0; z-index: 2; background: var(--slivki); color: var(--shokolad); padding: 12px; text-align: center; }
 #msg:empty { display: none; }
+.bolts { display: flex; gap: 8px; margin: 6px 0 14px; }
+.bolts input { position: absolute; opacity: 0; width: 1px; }
+.bolts span { display: block; width: 48px; height: 48px; line-height: 48px; text-align: center; border-radius: 14px; background: var(--kofe); filter: grayscale(1); opacity: .55; font-size: 26px; }
+.bolts input:checked + span, .bolts label:has(~ label input:checked) span { filter: none; opacity: 1; background: var(--zoloto); }
+.avatar { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 10px; border: 2px solid var(--zoloto); }
+.walk { background: var(--slivki); color: var(--shokolad); border-radius: 18px; padding: 12px; margin-bottom: 12px; }
+.walk .grid { margin: 8px 0; }
+summary { cursor: pointer; padding: 14px; border-radius: 14px; background: var(--med); color: var(--shokolad); text-align: center; font-weight: 600; margin-bottom: 8px; }
 </style>
 </head>
 <body>
@@ -128,24 +136,24 @@ const SECTIONS = {
   recipes: { title: 'Что можно приготовить', fields: [
     ['name', 'Название блюда', 'text'], ['link', 'Ссылка на рецепт', 'url'], ['photo', 'Фото', 'file'] ] },
   mood: { title: 'Настроение и энергия', fields: [
-    ['name', 'Кто', 'text'],
     ['mood', 'Настроение', 'faces', [['Плохо', '😞'], ['Так себе', '😕'], ['Нормально', '🙂'], ['Хорошо', '😊'], ['Отлично', '🥰']]],
-    ['energy', 'Уровень энергии', 'range'],
+    ['energy', 'Уровень энергии', 'bolts'],
     ['note', 'Комментарий', 'text'] ] },
   tasks: { title: 'Совместные дела', check: true, fields: [
-    ['name', 'Название дела', 'text'], ['note', 'Описание', 'text'],
+    ['name', 'Название дела', 'text'],
     ['date', 'Дата', 'date'], ['time', 'Время (если нужно)', 'time'] ] },
   lists: { title: 'Покупки и идеи', check: true, fields: [
     ['name', 'Что добавить', 'text'],
     ['type', 'Список', 'select', ['Покупки', 'Идеи']] ] },
-  photos: { title: 'Наши фото', grid: true, fields: [ ['photo', 'Фото с прогулки', 'file'] ] }
+  photos: { title: 'Наши фото', fields: [
+    ['name', 'Название прогулки', 'text'], ['date', 'Дата', 'date'], ['photos', 'Фото (от 1 до 10)', 'files'] ] }
 };
 
 /* ===== ОБЩАЯ БАЗА (Supabase) ===== */
 const URL_DB = 'https://uvywdwyegpzgvgtmazfm.supabase.co';
 const KEY = 'sb_publishable_YEakSV4BIkIP0uHMX6mgag_oeNUuu1x'; // публичный ключ, его можно показывать
 
-let data = {}, couple = null, members = 0, current = 'home', session = null, loadedAt = 0;
+let data = {}, profiles = {}, couple = null, members = 0, current = 'home', session = null, loadedAt = 0;
 try { session = JSON.parse(localStorage.getItem('together-session')); } catch (e) {}
 
 function keepSession(s) {
@@ -154,8 +162,8 @@ function keepSession(s) {
   else localStorage.removeItem('together-session');
 }
 
-async function request(path, method, body, token) {
-  const headers = { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=representation' };
+async function request(path, method, body, token, prefer = 'return=representation') {
+  const headers = { apikey: KEY, 'Content-Type': 'application/json', Prefer: prefer };
   if (token) headers.Authorization = 'Bearer ' + token;
   let r;
   try { r = await fetch(URL_DB + path, { method, headers, body: body && JSON.stringify(body) }); }
@@ -171,7 +179,7 @@ async function request(path, method, body, token) {
 }
 
 let refreshing = null;
-async function api(path, method = 'GET', body) {
+async function api(path, method = 'GET', body, prefer) {
   if (session && session.expires_at * 1000 < Date.now() + 60000) {
     refreshing = refreshing || request('/auth/v1/token?grant_type=refresh_token', 'POST', { refresh_token: session.refresh_token })
       .then(keepSession)
@@ -179,12 +187,15 @@ async function api(path, method = 'GET', body) {
       .finally(() => refreshing = null);
     await refreshing;
   }
-  return request(path, method, body, session && session.access_token);
+  return request(path, method, body, session && session.access_token, prefer);
 }
 
 async function load() {
   data = {}; couple = null; members = 0;
+  profiles = {};
   if (!session) return;
+  try { for (const p of await api('/rest/v1/profiles?select=user_id,nickname,avatar')) profiles[p.user_id] = p; }
+  catch (e) { console.warn('Профили не настроены: запустите supabase-3.sql', e); }
   couple = (await api('/rest/v1/couples?select=id,invite_code'))[0] || null;
   if (!couple) return;
   members = (await api('/rest/v1/members?select=user_id')).length;
@@ -241,17 +252,26 @@ function show(screen) {
 
   const s = SECTIONS[screen];
   const items = data[screen] || [];
+  if (screen === 'photos') { el.innerHTML = photosScreen(items); sortWalks(); return; }
   const cards = items.map((item, i) => {
     if (s.grid) return `<div><img src="${safe(item.photo)}" alt="фото"><button onclick="removeItem(${i})">Удалить</button></div>`;
-    const lines = s.fields.filter(f => f[0] !== 'photo' && f[0] !== 'name').map(f => {
-      const v = item[f[0]];
-      if (f[0] === 'link') return /^https?:\/\//i.test(v) ? `<a href="${safe(v)}" target="_blank">Перейти к рецепту</a>` : '— нет ссылки';
-      return v ? safe(f[1] + ': ' + v + (f[2] === 'range' && v > 0 ? ' из 5' : '')) : '';
-    }).filter(Boolean).join('<br>');
+    const who = profiles[item.by];
+    const nick = who ? who.nickname : item.by === session.user.id ? 'Вы' : item.by ? 'Партнёр' : item.name || '';
+    const lines = s.fields.filter(f => f[0] !== 'name').map(([key, label, type]) => {
+      let v = item[key];
+      if (key === 'photo') return '';
+      if (key === 'link') return /^https?:\/\//i.test(v) ? `<a href="${safe(v)}" target="_blank">Перейти к рецепту</a>` : 'Ссылка: -';
+      if (type === 'date' && v) v = v.split('-').reverse().join('.');
+      if (type === 'bolts') v = '⚡'.repeat(Number(v) || 0);
+      if (screen === 'places') return safe(label + ': ' + (v || '-'));
+      return v ? safe(label + ': ' + v) : '';
+    }).filter(Boolean);
+    if (screen === 'lists') lines.push(safe((item.type === 'Идеи' ? '💡 Идея от: ' : 'Добавлено: ') + (nick || '-')));
     return `<article class="card ${item.done ? 'done' : ''}">
       ${s.check ? `<button onclick="toggle(${i})">${item.done ? '✓' : '○'}</button>` : ''}
       ${item.photo ? `<img src="${safe(item.photo)}" alt="фото">` : ''}
-      <div><b>${safe(item.name)}</b><br>${lines}</div>
+      ${screen === 'mood' && who && who.avatar ? `<img src="${safe(who.avatar)}" alt="">` : ''}
+      <div><b>${safe(screen === 'mood' ? nick : item.name)}</b><br>${lines.join('<br>')}</div>
       <button onclick="removeItem(${i})">✕</button></article>`;
   }).join('');
 
@@ -259,9 +279,10 @@ function show(screen) {
     if (type === 'select') return `<label>${label}<select name="${name}">${options.map(o => `<option>${o}</option>`).join('')}</select></label>`;
     if (type === 'faces') return `<div class="faces">${options.map(([text, face]) =>
       `<label><input type="radio" name="${name}" value="${text}" ${text === 'Нормально' ? 'checked' : ''}><span>${face}</span>${text}</label>`).join('')}</div>`;
-    if (type === 'range') return `<label>${label}<input name="${name}" type="range" min="1" max="5" value="3"><span class="ends"><span>Усталость</span><span>Бодрость</span></span></label>`;
+    if (type === 'bolts') return `<label>${label}</label><div class="bolts">${[1, 2, 3, 4, 5].map(n =>
+      `<label><input type="radio" name="${name}" value="${n}" aria-label="${n} из 5" ${n === 3 ? 'checked' : ''}><span>⚡</span></label>`).join('')}</div>`;
     const extra = type === 'file' ? 'accept="image/*"' : '';
-    const required = name === 'name' || s.grid ? 'required' : '';
+    const required = name === 'name' || (screen === 'tasks' && name === 'date') ? 'required' : '';
     return `<label>${label}<input name="${name}" type="${type}" ${extra} ${required}></label>`;
   }).join('');
 
@@ -269,6 +290,41 @@ function show(screen) {
     <div class="${s.grid ? 'grid' : ''}">${cards || '<p>Пока пусто ♡</p>'}</div>
     <form onsubmit="addItem(event)">${inputs}<button class="big">${screen === 'mood' ? 'Сохранить' : '＋ Добавить'}</button></form>
     <img class="flowers" src="field.jpg" alt="">`;
+}
+
+function photosScreen(items) {
+  const walks = items.map((w, i) => {
+    const photos = w.photos || [w.photo];
+    const date = w.date ? w.date.split('-').reverse().join('.') : '-';
+    return `<article class="walk" data-name="${safe((w.name || '').toLowerCase())}" data-date="${safe(w.date)}">
+      <b>${safe(w.name || 'Прогулка')}</b> · ${date}
+      <div class="grid">${photos.map(p => `<img src="${safe(p)}" alt="фото" loading="lazy">`).join('')}</div>
+      <button onclick="removeItem(${i})">Удалить прогулку</button></article>`;
+  }).join('');
+  return `<img class="banner" src="stars.jpg" alt=""><h1>Наши фото</h1>
+    <details><summary>＋ Добавить фото с прогулки</summary>
+      <form onsubmit="addItem(event)">
+        <label>Название прогулки<input name="name" required></label>
+        <label>Дата<input name="date" type="date" required></label>
+        <label>Фото (от 1 до 10)<input name="photos" type="file" accept="image/*" multiple required></label>
+        <button class="big">Сохранить</button>
+      </form>
+    </details>
+    <input id="search" type="search" placeholder="Найти прогулку" oninput="filterWalks()">
+    <label>Дата прогулки<input id="day" type="date" oninput="filterWalks()"></label>
+    <select id="order" aria-label="Сортировка" onchange="sortWalks()"><option value="date">Сначала новые</option><option value="name">По названию</option></select>
+    <div id="walks">${walks || '<p>Пока пусто ♡</p>'}</div>`;
+}
+function filterWalks() {
+  const text = document.getElementById('search').value.trim().toLowerCase(), day = document.getElementById('day').value;
+  for (const w of document.querySelectorAll('.walk'))
+    w.hidden = !w.dataset.name.includes(text) || (day && w.dataset.date !== day);
+}
+function sortWalks() {
+  const by = document.getElementById('order').value, box = document.getElementById('walks');
+  [...box.querySelectorAll('.walk')]
+    .sort((a, b) => by === 'name' ? a.dataset.name.localeCompare(b.dataset.name) : b.dataset.date.localeCompare(a.dataset.date))
+    .forEach(w => box.append(w));
 }
 
 function settingsScreen() {
@@ -280,8 +336,16 @@ function settingsScreen() {
       <button class="big" value="signup">Создать аккаунт</button>
     </form>`;
 
+  const me = profiles[session.user.id] || {};
+  const profile = `<form onsubmit="saveProfile(event)">
+      ${me.avatar ? `<img class="avatar" src="${safe(me.avatar)}" alt="Ваша аватарка">` : ''}
+      <label>Никнейм<input name="nickname" maxlength="30" value="${safe(me.nickname)}" required></label>
+      <label>Аватарка<input name="avatar" type="file" accept="image/*"></label>
+      <button class="big">Сохранить профиль</button>
+    </form>`;
   const exit = '<button class="big" onclick="logout()">Выйти из аккаунта</button>';
-  if (!couple) return `<h1>Ваша пара</h1>
+  if (!couple) return `<h1>Аккаунт</h1>${profile}
+    <h3>Ваша пара</h3>
     <p>Создаёт пару только один из вас, второй вводит код.</p>
     <button class="big" onclick="createCouple()">Создать пару</button>
     <form onsubmit="joinCouple(event)">
@@ -294,7 +358,7 @@ function settingsScreen() {
        <button class="big" onclick="run(async () => {})">Проверить, присоединился ли</button>`
     : '<p>Вы в паре ♡</p><button class="big" onclick="removePartner()">Заменить партнёра</button>';
   const old = oldData() ? '<button class="big" onclick="moveOld()">Перенести старые записи с этого телефона</button>' : '';
-  return `<h1>Аккаунт</h1>${invite}${old}
+  return `<h1>Аккаунт</h1>${profile}${invite}${old}
     <button class="big" onclick="run(async () => {})">Обновить записи</button>${exit}`;
 }
 
@@ -324,6 +388,16 @@ function logout() {
   run(async () => {
     try { await api('/auth/v1/logout?scope=local', 'POST'); } catch (e) {}
     keepSession(null);
+  });
+}
+async function saveProfile(event) {
+  event.preventDefault();
+  const form = event.target, me = profiles[session.user.id] || {};
+  const nickname = form.nickname.value.trim(), file = form.avatar.files[0];
+  run(async () => {
+    const avatar = file ? await shrink(file) : me.avatar || null;
+    await api('/rest/v1/profiles?on_conflict=user_id', 'POST', { user_id: session.user.id, nickname, avatar },
+      'resolution=merge-duplicates,return=representation');
   });
 }
 function createCouple() {
@@ -361,11 +435,14 @@ async function addItem(event) {
   event.preventDefault();
   const form = event.target, section = current, item = {};
   const button = form.querySelector('button');
+  if (section === 'photos' && form.elements.photos.files.length > 10) return message('Можно выбрать не больше 10 фото');
+  item.by = session.user.id;
   button.disabled = true;
   try {
     for (const [name, , type] of SECTIONS[section].fields) {
       const input = form.elements[name];
-      if (type !== 'file') item[name] = input.value.trim();
+      if (type === 'files') item[name] = await Promise.all([...input.files].map(shrink));
+      else if (type !== 'file') item[name] = input.value.trim();
       else if (input.files[0]) item[name] = await shrink(input.files[0]);
     }
     await api('/rest/v1/items', 'POST', { couple_id: couple.id, section, data: item });
