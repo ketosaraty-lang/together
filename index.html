@@ -549,15 +549,8 @@ function settingsScreen() {
        <button class="big" onclick="run(async () => {})">Проверить, присоединился ли</button>`
     : '<p>Вы в паре ♡</p>';
   const old = oldData() ? '<button class="big" onclick="moveOld()">Перенести старые записи с этого телефона</button>' : '';
-  const email = `<details><summary>Смена телефона или почты</summary>
-      <p>Новый телефон: просто войдите на нём той же почтой и паролем. Коды не нужны.</p>
-      <p>Ваша почта сейчас: ${safe(session.user.email)}</p>
-      <form onsubmit="changeEmail(event)">
-        <label>Новая почта<input name="email" type="email" required></label>
-        <button class="big">Сменить почту</button>
-      </form></details>`;
   const unlink = members < 2 ? '' : '<button class="big" onclick="removePartner()">Отключить партнёра</button>';
-  return `<h1>Аккаунт</h1>${profile}${invite}${email}${old}
+  return `<h1>Аккаунт</h1>${profile}${invite}${old}
     <button class="big" onclick="run(async () => {})">Обновить записи</button>${exit}${unlink}`;
 }
 
@@ -587,18 +580,6 @@ async function saveProfile(event) {
     const avatar = file ? await shrink(file) : me.avatar || null;
     await api('/rest/v1/profiles?on_conflict=user_id', 'POST', { user_id: session.user.id, nickname, avatar },
       'resolution=merge-duplicates,return=representation');
-  });
-}
-// Меняет почту своего аккаунта: пара и записи остаются
-function changeEmail(event) {
-  event.preventDefault();
-  const email = event.target.email.value.trim().toLowerCase();
-  let result;
-  run(async () => {
-    result = await api('/auth/v1/user', 'PUT', { email });
-    keepSession({ ...session, user: result });
-  }).then(() => {
-    if (result) message(result.email === email ? 'Почта изменена. Пароль остался прежним' : 'Подтвердите смену по письму, пока входите со старой почтой');
   });
 }
 function createCouple() {
