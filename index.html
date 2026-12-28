@@ -166,9 +166,15 @@ async function request(path, method, body, token, prefer = 'return=representatio
   const headers = { apikey: KEY, 'Content-Type': 'application/json', Prefer: prefer };
   if (token) headers.Authorization = 'Bearer ' + token;
   let r;
-  try { r = await fetch(URL_DB + path, { method, headers, body: body && JSON.stringify(body) }); }
-  catch (e) { throw new Error('Нет связи с базой. Проверьте интернет'); }
-  const text = await r.text();
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), 30000); // ждём не дольше 30 секунд
+  let text;
+  try {
+    r = await fetch(URL_DB + path, { method, headers, body: body && JSON.stringify(body), signal: stop.signal });
+    text = await r.text();
+  }
+  catch (e) { throw new Error('Нет связи с базой. Проверьте интернет или включите/выключите VPN и откройте приложение заново'); }
+  finally { clearTimeout(timer); }
   const json = text ? JSON.parse(text) : null;
   if (!r.ok) {
     const error = new Error(json.msg || json.message || json.error_description || 'Ошибка ' + r.status);
