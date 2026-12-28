@@ -158,7 +158,7 @@ const MENU = [
 ];
 
 // Картинка вверху каждого раздела: можно заменить на свою
-const BANNERS = { places: 'field.jpg', recipes: 'hands.jpg', mood: 'suns.jpg', tasks: 'love.jpg', lists: 'cats.jpg', photos: 'stars.jpg' };
+const BANNERS = { places: 'field.jpg', recipes: 'food.jpg', mood: 'suns.jpg', tasks: 'love.jpg', lists: 'hands.jpg', photos: 'stars.jpg' };
 
 /* ===== РАЗДЕЛЫ =====
    Чтобы добавить поле, допишите строку в fields:
@@ -233,17 +233,36 @@ async function api(path, method = 'GET', body, prefer) {
 }
 
 async function load() {
-  data = {}; couple = null; members = 0;
-  profiles = {};
-  if (!session) return;
-  try { for (const p of await api('/rest/v1/profiles?select=user_id,nickname,avatar')) profiles[p.user_id] = p; }
-  catch (e) { console.warn('Профили не настроены: запустите supabase-3.sql', e); }
-  couple = (await api('/rest/v1/couples?select=id,invite_code'))[0] || null;
-  if (!couple) return;
-  members = (await api('/rest/v1/members?select=user_id')).length;
-  const rows = await api('/rest/v1/items?select=id,section,data&order=created_at.desc');
+  if (!session) { data = {}; profiles = {}; couple = null; members = 0; forget(); return; }
+  // Запросы идут одновременно, старые записи остаются на экране, пока не придут новые
+  const [people, couples, mates, rows] = await Promise.all([
+    api('/rest/v1/profiles?select=user_id,nickname,avatar').catch(e => { console.warn('Профили', e); return Object.values(profiles); }),
+    api('/rest/v1/couples?select=id,invite_code'),
+    api('/rest/v1/members?select=user_id'),
+    api('/rest/v1/items?select=id,section,data&order=created_at.desc')
+  ]);
+  profiles = {}; data = {};
+  for (const p of people) profiles[p.user_id] = p;
+  couple = couples[0] || null;
+  members = mates.length;
   for (const row of rows) (data[row.section] = data[row.section] || []).push({ ...row.data, id: row.id });
   loadedAt = Date.now();
+  remember();
+}
+
+// Копия записей на телефоне, чтобы приложение открывалось сразу
+function remember() {
+  try { localStorage.setItem('together-cache', JSON.stringify({ user: session.user.id, data, profiles, couple, members })); }
+  catch (e) { forget(); } // не поместилось: будем загружать из базы
+}
+function forget() { localStorage.removeItem('together-cache'); }
+function restore() {
+  try {
+    const c = JSON.parse(localStorage.getItem('together-cache'));
+    if (!session || c.user !== session.user.id) return false;
+    ({ data, profiles, couple, members } = c);
+    return Boolean(couple);
+  } catch (e) { return false; }
 }
 
 // Сообщение вверху экрана (нажмите, чтобы закрыть)
@@ -655,8 +674,21 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && couple && !typing && Date.now() - loadedAt > 60000) run(async () => {});
 });
 
-document.getElementById('screen').innerHTML = '<p>Загрузка…</p>';
-run(async () => {});
+async function start() {
+  if (!restore()) {
+    document.getElementById('screen').innerHTML = '<p>Загрузка…</p>';
+    return run(async () => {});
+  }
+  show('home');
+  message('Обновляю…');
+  try {
+    await load();
+    message('');
+    const busy = [...document.querySelectorAll('input:not([type=radio]):not([type=range])')].some(i => i.value);
+    if (!busy) show(couple ? current : 'settings');
+  } catch (e) { message('Показаны сохранённые записи. ' + e.message); }
+}
+start();
 </script>
 </body>
 </html>
