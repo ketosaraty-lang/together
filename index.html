@@ -153,7 +153,7 @@ const SECTIONS = {
 const URL_DB = 'https://uvywdwyegpzgvgtmazfm.supabase.co';
 const KEY = 'sb_publishable_YEakSV4BIkIP0uHMX6mgag_oeNUuu1x'; // публичный ключ, его можно показывать
 
-let data = {}, profiles = {}, couple = null, members = 0, current = 'home', session = null, loadedAt = 0;
+let failed = false, data = {}, profiles = {}, couple = null, members = 0, current = 'home', session = null, loadedAt = 0;
 try { session = JSON.parse(localStorage.getItem('together-session')); } catch (e) {}
 
 function keepSession(s) {
@@ -220,7 +220,7 @@ function message(text) {
 // Выполняет действие, показывает ошибку и обновляет экран
 async function run(action) {
   message('Подождите…');
-  try { await action(); await load(); message(''); }
+  try { await action(); failed = true; await load(); failed = false; message(''); }
   catch (e) {
     const ru = { 'Invalid login credentials': 'Неверная почта или пароль', 'User already registered': 'Эта почта уже зарегистрирована: нажмите «Войти»' };
     message(ru[e.message] || 'Ошибка: ' + e.message);
@@ -334,6 +334,10 @@ function sortWalks() {
 }
 
 function settingsScreen() {
+  if (session && failed) return `<h1>Нет связи с базой</h1>
+    <p>Ваш аккаунт, пара и записи на месте. Не получилось их загрузить.</p>
+    <p>Включите или выключите VPN, смените Wi-Fi на мобильный интернет и попробуйте снова.</p>
+    <button class="big" onclick="run(async () => {})">Повторить</button>`;
   if (!session) return `<h1>Together ♡</h1><img class="cats" src="stars.jpg" alt="">
     <form onsubmit="enter(event)">
       <label>Почта<input name="email" type="email" autocomplete="email" required></label>
