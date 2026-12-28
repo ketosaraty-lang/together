@@ -5,63 +5,64 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Together">
-<meta name="theme-color" content="#38251C">
+<meta name="theme-color" content="#FBF1E4">
 <title>Together</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Cormorant+Garamond:wght@500;600&display=swap">
 <style>
 /* ===== ШРИФТ: файл driagwa.ttf должен лежать рядом с index.html ===== */
 @font-face { font-family: "Driagwa"; src: url("driagwa.ttf"); font-display: swap; }
 
-/* ===== ПАЛИТРА «ТЁПЛЫЙ ЗАКАТ»: меняйте здесь ===== */
+/* ===== ПАЛИТРА «ПЕРСИКОВОЕ НЕБО»: меняйте здесь ===== */
 :root {
-  --shokolad: #38251C;
-  --kofe: #563A29;
-  --terrakota: #A65E2E;
-  --med: #D58A36;
-  --zoloto: #F2B968;
-  --slivki: #F4D6B0;
-  --pesok: #D9B58C;
-  --oliva: #777044;
-  --accent: var(--med); /* у каждого раздела свой, см. ACCENTS */
+  --fon: #FBF1E4;        /* сливочный фон */
+  --fon-niz: #F6DCC4;    /* персиковый низ фона */
+  --karta: #FFF9F1;      /* карточки и поля */
+  --ramka: #E8B48A;      /* обводка */
+  --knopka: #F0A060;     /* абрикосовые кнопки */
+  --nazhato: #DD8748;
+  --tekst: #33475B;      /* тёмно-синий текст */
+  --podpis: #55708A;     /* пыльно-голубые подписи */
+  --aktiv: #B85A24;      /* активная вкладка */
+  --accent: var(--knopka);
 }
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; color: var(--slivki); font-family: "Driagwa", "Cormorant Garamond", Georgia, serif; font-size: 18px;
-  background: linear-gradient(var(--shokolad) 55%, var(--kofe)) fixed; }
+body { margin: 0; min-height: 100vh; color: var(--tekst); font-family: "Driagwa", "Cormorant Garamond", Georgia, serif; font-size: 18px;
+  background: linear-gradient(var(--fon) 55%, var(--fon-niz)) fixed; }
 main { max-width: 480px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 16px 100px; }
 h1 { font-weight: 600; text-align: center; font-size: 28px; }
 h1::after { content: " ✦"; color: var(--accent); }
-button, input, textarea, select { font: inherit; font-size: 16px; border-radius: 14px; border: 1px solid var(--terrakota); padding: 12px; }
-input, textarea, select { width: 100%; margin-bottom: 8px; background: rgba(86,58,41,.88); color: var(--slivki); }
-button { background: var(--med); color: var(--shokolad); border-color: var(--med); cursor: pointer; }
-button:active { background: var(--terrakota); }
+button, input, textarea, select { font: inherit; font-size: 16px; border-radius: 14px; border: 1px solid var(--ramka); padding: 12px; }
+input, textarea, select { width: 100%; margin-bottom: 8px; background: var(--karta); color: var(--tekst); }
+button { background: var(--knopka); color: var(--tekst); border-color: var(--knopka); cursor: pointer; }
+button:active { background: var(--nazhato); }
 .big { display: block; width: 100%; text-align: center; margin-bottom: 12px; padding: 16px; font-weight: 600; }
-.card { background: var(--slivki); color: var(--shokolad); border-left: 6px solid var(--accent); border-radius: 18px; padding: 12px; margin-bottom: 10px; display: flex; gap: 12px; align-items: center; }
+.card { background: var(--karta); color: var(--tekst); border-left: 6px solid var(--accent); border-radius: 18px; padding: 12px; margin-bottom: 10px; display: flex; gap: 12px; align-items: center; }
 .card img { width: 84px; height: 84px; object-fit: cover; border-radius: 12px; }
 .card div { flex: 1; overflow-wrap: anywhere; }
 .card a { color: inherit; }
 .done div { text-decoration: line-through; opacity: .6; }
 form { margin: 20px 0; }
-label { display: block; margin: 4px 0; color: var(--pesok); }
+label { display: block; margin: 4px 0; color: var(--podpis); }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
-nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 24px; background: rgba(56,37,28,.96); border-top: 1px solid var(--terrakota); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
-nav button { background: none; border: 0; color: var(--pesok); font-size: 13px; flex: 1; max-width: 120px; padding: 6px; }
-nav button.active { color: var(--zoloto); }
+nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 24px; background: var(--karta); border-top: 1px solid var(--ramka); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+nav button { background: none; border: 0; color: var(--podpis); font-size: 13px; flex: 1; max-width: 120px; padding: 6px; }
+nav button.active { color: var(--aktiv); }
 svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-nav .bow { width: 56px; height: 36px; color: var(--zoloto); }
+nav .bow { width: 56px; height: 36px; color: var(--knopka); }
 
 /* ===== ГЛАВНЫЙ ЭКРАН ===== */
 .hero { position: relative; margin: calc(-16px - env(safe-area-inset-top)) -16px 8px; }
 .hero img { display: block; width: 100%; height: 300px; object-fit: cover; }
-.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(56,37,28,.35), transparent 45%, var(--shokolad)); }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(40,30,30,.45), transparent 55%, var(--fon)); }
 .logo { position: absolute; z-index: 1; left: 20px; top: calc(18px + env(safe-area-inset-top)); margin: 0; font-family: "Caveat", cursive; font-size: 48px; font-weight: 500; }
 .logo::after { content: ""; }
-.hero .gear { position: absolute; z-index: 1; right: 14px; top: calc(22px + env(safe-area-inset-top)); background: none; border: 0; color: var(--slivki); }
-.fly { position: absolute; z-index: 1; color: var(--zoloto); filter: drop-shadow(0 0 6px var(--zoloto)); }
-.menu { display: flex; align-items: center; gap: 14px; padding: 10px; text-align: left; background: rgba(86,58,41,.88); color: var(--slivki); border-color: var(--terrakota); font-size: 20px; line-height: 1.15; }
+.hero .gear { position: absolute; z-index: 1; right: 14px; top: calc(22px + env(safe-area-inset-top)); background: none; border: 0; color: var(--karta); }
+.fly { position: absolute; z-index: 1; color: var(--knopka); filter: drop-shadow(0 0 6px var(--knopka)); }
+.menu { display: flex; align-items: center; gap: 14px; padding: 10px; text-align: left; background: var(--karta); color: var(--tekst); border-color: var(--ramka); font-size: 20px; line-height: 1.15; }
 .menu img { width: 70px; height: 70px; border-radius: 12px; object-fit: cover; flex: none; }
 .menu span.text { flex: 1; }
-.menu small { display: block; font-size: 15px; font-weight: 500; color: var(--pesok); }
+.menu small { display: block; font-size: 15px; font-weight: 500; color: var(--podpis); }
 .cats { display: block; width: 100%; border-radius: 22px; margin-bottom: 14px; }
 
 /* ===== РАЗДЕЛЫ ===== */
@@ -71,26 +72,47 @@ nav .bow { width: 56px; height: 36px; color: var(--zoloto); }
 .faces { display: flex; justify-content: space-between; margin-bottom: 12px; }
 .faces label { text-align: center; font-size: 13px; }
 .faces input { position: absolute; opacity: 0; width: 1px; }
-.faces span { display: block; width: 48px; height: 48px; margin: 0 auto 4px; border-radius: 50%; background: var(--kofe); font-size: 28px; line-height: 48px; filter: sepia(.6); }
-.faces input:checked + span { background: var(--zoloto); filter: none; box-shadow: 0 0 14px var(--zoloto); }
-input[type=range] { accent-color: var(--med); background: none; border: 0; padding: 0; }
+.faces span { display: block; width: 48px; height: 48px; margin: 0 auto 4px; border-radius: 50%; background: var(--fon-niz); font-size: 28px; line-height: 48px; filter: sepia(.6); }
+.faces input:checked + span { background: var(--knopka); filter: none; box-shadow: 0 0 14px var(--knopka); }
+input[type=range] { accent-color: var(--knopka); background: none; border: 0; padding: 0; }
 .ends { display: flex; justify-content: space-between; font-size: 14px; }
-#msg { position: fixed; top: env(safe-area-inset-top); left: 0; right: 0; z-index: 2; background: var(--slivki); color: var(--shokolad); padding: 12px; text-align: center; }
+#msg { position: fixed; top: env(safe-area-inset-top); left: 0; right: 0; z-index: 2; background: var(--karta); color: var(--tekst); padding: 12px; text-align: center; }
 #msg:empty { display: none; }
 .bolts { display: flex; gap: 8px; margin: 6px 0 14px; }
 .bolts input { position: absolute; opacity: 0; width: 1px; }
-.bolts span { display: block; width: 48px; height: 48px; line-height: 48px; text-align: center; border-radius: 14px; background: var(--kofe); filter: grayscale(1); opacity: .55; font-size: 26px; }
-.bolts input:checked + span, .bolts label:has(~ label input:checked) span { filter: none; opacity: 1; background: var(--zoloto); }
-.avatar { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 10px; border: 2px solid var(--zoloto); }
-.walk { background: var(--slivki); color: var(--shokolad); border-radius: 18px; padding: 12px; margin-bottom: 12px; }
+.bolts span { display: block; width: 48px; height: 48px; line-height: 48px; text-align: center; border-radius: 14px; background: var(--fon-niz); filter: grayscale(1); opacity: .55; font-size: 26px; }
+.bolts input:checked + span, .bolts label:has(~ label input:checked) span { filter: none; opacity: 1; background: var(--knopka); }
+.avatar { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 10px; border: 2px solid var(--knopka); }
+.walk { background: var(--karta); color: var(--tekst); border-radius: 18px; padding: 12px; margin-bottom: 12px; }
 .walk .grid { margin: 8px 0; }
-summary { cursor: pointer; padding: 14px; border-radius: 14px; background: var(--med); color: var(--shokolad); text-align: center; font-weight: 600; margin-bottom: 8px; }
+summary { cursor: pointer; padding: 14px; border-radius: 14px; background: var(--knopka); color: var(--tekst); text-align: center; font-weight: 600; margin-bottom: 8px; }
+.logo { color: #FFF6EA; text-shadow: 0 2px 8px rgba(0,0,0,.45); }
+.menu { box-shadow: 0 4px 12px rgba(150,90,40,.12); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.chips button { background: var(--karta); border-color: var(--ramka); padding: 8px 12px; font-size: 14px; }
+.chips button.on { background: var(--knopka); }
+.card > button, .walk .icon { padding: 8px 10px; flex: none; }
+.more { position: relative; }
+.more summary { list-style: none; background: none; padding: 6px 10px; margin: 0; }
+.more > div { position: absolute; right: 0; z-index: 1; width: 190px; background: var(--karta); border: 1px solid var(--ramka); border-radius: 14px; padding: 6px; }
+.more > div button { display: block; width: 100%; margin-bottom: 4px; }
+.day { background: var(--karta); border: 1px solid var(--ramka); border-radius: 18px; padding: 12px 16px; margin-bottom: 12px; }
+.day p { margin: 6px 0; }
+.quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; margin: 10px 0; }
+.month span { padding: 8px 0; border-radius: 10px; }
+.month .has { background: var(--knopka); }
+.month .today { outline: 2px solid var(--aktiv); }
+#viewer { position: fixed; inset: 0; z-index: 3; background: rgba(30,20,20,.95); color: #fff6ea; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; text-align: center; }
+#viewer[hidden] { display: none; }
+#viewer img { max-width: 100%; max-height: 70vh; border-radius: 14px; }
 </style>
 </head>
 <body>
 <div id="msg" role="status"></div>
 <main id="screen"></main>
 <nav></nav>
+<div id="viewer" hidden onclick="this.hidden = true"></div>
 
 <script>
 /* ===== ИКОНКИ ===== */
@@ -112,7 +134,7 @@ document.querySelector('nav').innerHTML = [['home', ICONS.lists, 'Списки']
   .map(([key, picture, label]) => `<button data-screen="${key}" onclick="show('${key}')">${picture}<br>${label}</button>`).join('');
 
 // Дополнительный цвет каждого раздела
-const ACCENTS = { places: '#D58A36', recipes: '#C58A55', mood: '#E8A66D', tasks: '#B87846', photos: '#F2B968', lists: '#777044' };
+const ACCENTS = { places: '#F0A060', recipes: '#E9B949', mood: '#EE8F6B', tasks: '#7FA6C4', photos: '#F4B183', lists: '#A3B58C' };
 
 /* ===== КАРТИНКИ И ПОДПИСИ ГЛАВНОГО ЭКРАНА ===== */
 const MENU = [
@@ -130,23 +152,25 @@ const BANNERS = { places: 'field.jpg', recipes: 'hands.jpg', mood: 'suns.jpg', t
    Чтобы добавить поле, допишите строку в fields:
    [имя латиницей, подпись, тип: text / date / time / url / file / select] */
 const SECTIONS = {
-  places: { title: 'Куда можно сходить', fields: [
-    ['name', 'Название места', 'text'], ['address', 'Адрес', 'text'],
-    ['price', 'Стоимость', 'text'], ['date', 'Дата', 'date'], ['photo', 'Фото', 'file'] ] },
-  recipes: { title: 'Что можно приготовить', fields: [
-    ['name', 'Название блюда', 'text'], ['link', 'Ссылка на рецепт', 'url'], ['photo', 'Фото', 'file'] ] },
+  places: { title: 'Куда можно сходить', add: 'Добавить место', fav: true, filters: ['Все', 'Избранное ♥', 'Хотим посетить', 'Уже посетили'], fields: [
+    ['name', 'Название места', 'text'], ['address', 'Адрес', 'text'], ['price', 'Стоимость', 'text'],
+    ['date', 'Дата', 'date'], ['photo', 'Фото', 'file'], ['note', 'Комментарий', 'text'] ] },
+  recipes: { title: 'Что можно приготовить', add: 'Добавить рецепт', fav: true, filters: ['Все', 'Избранное ♥', 'Хотим приготовить', 'Приготовили вместе'], fields: [
+    ['name', 'Название блюда', 'text'], ['link', 'Ссылка на рецепт', 'url'], ['photo', 'Фото', 'file'], ['note', 'Комментарий', 'text'] ] },
   mood: { title: 'Настроение и энергия', fields: [
     ['mood', 'Настроение', 'faces', [['Плохо', '😞'], ['Так себе', '😕'], ['Нормально', '🙂'], ['Хорошо', '😊'], ['Отлично', '🥰']]],
     ['energy', 'Уровень энергии', 'bolts'],
-    ['note', 'Комментарий', 'text'] ] },
-  tasks: { title: 'Совместные дела', check: true, fields: [
-    ['name', 'Название дела', 'text'],
-    ['date', 'Дата', 'date'], ['time', 'Время (если нужно)', 'time'] ] },
-  lists: { title: 'Покупки и идеи', check: true, fields: [
-    ['name', 'Что добавить', 'text'],
-    ['type', 'Список', 'select', ['Покупки', 'Идеи']] ] },
-  photos: { title: 'Наши фото', fields: [
-    ['name', 'Название прогулки', 'text'], ['date', 'Дата', 'date'], ['photos', 'Фото (от 1 до 10)', 'files'] ] }
+    ['note', 'Хочешь что-нибудь рассказать?', 'text'] ] },
+  tasks: { title: 'Совместные дела', add: 'Добавить дело', check: true, filters: ['Все', 'Запланировано', 'Выполнено', 'Отложено'], fields: [
+    ['name', 'Название дела', 'text'], ['note', 'Описание', 'text'], ['date', 'Дата', 'date'], ['time', 'Время (если нужно)', 'time'],
+    ['who', 'Ответственный', 'select', () => ['Вместе', ...Object.values(profiles).map(p => p.nickname)]],
+    ['remind', 'Напоминание в приложении', 'select', ['В этот день', 'За день', 'Не напоминать']],
+    ['photo', 'Фото', 'file'] ] },
+  lists: { title: 'Покупки и идеи', add: 'Добавить пункт', check: true, filters: ['Покупки', 'Дела', 'Идеи'], fields: [
+    ['name', 'Что добавить', 'text'], ['type', 'Список', 'select', ['Покупки', 'Дела', 'Идеи']] ] },
+  photos: { title: 'Наши фото', fav: true, fields: [
+    ['name', 'Название прогулки', 'text'], ['date', 'Дата', 'date'], ['place', 'Место', 'text'], ['note', 'Подпись или воспоминание', 'text'],
+    ['photos', 'Фото (от 1 до 10)', 'files'] ] }
 };
 
 /* ===== ОБЩАЯ БАЗА (Supabase) ===== */
@@ -236,7 +260,7 @@ function safe(s) {
 /* ===== ЭКРАНЫ ===== */
 function show(screen) {
   current = screen;
-  document.documentElement.style.setProperty('--accent', ACCENTS[screen] || '#D58A36');
+  document.documentElement.style.setProperty('--accent', ACCENTS[screen] || '#F0A060');
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.screen === (['photos', 'settings'].includes(screen) ? screen : 'home')));
   const el = document.getElementById('screen');
 
@@ -247,7 +271,8 @@ function show(screen) {
       MENU.map(([key, picture, hint]) =>
         `<button class="big menu" onclick="show('${key}')">${picture}
           <span class="text">${SECTIONS[key].title}<small>${hint}</small></span> ›</button>`).join('') +
-      reminders();
+      '';
+    el.querySelector('.hero').insertAdjacentHTML('afterend', couple ? dayCard() : '');
     return;
   }
 
@@ -256,66 +281,192 @@ function show(screen) {
     return;
   }
 
+  if (screen === 'fav') { el.innerHTML = favScreen(); return; }
+  if (screen === 'calendar') { el.innerHTML = calendarScreen(); return; }
+  if (screen === 'history') { el.innerHTML = historyScreen(); return; }
+
   const s = SECTIONS[screen];
   const items = data[screen] || [];
-  if (screen === 'photos') { el.innerHTML = photosScreen(items); sortWalks(); return; }
-  const cards = items.map((item, i) => {
-    if (s.grid) return `<div><img src="${safe(item.photo)}" alt="фото"><button onclick="removeItem(${i})">Удалить</button></div>`;
-    const who = profiles[item.by];
-    const nick = who ? who.nickname : item.by === session.user.id ? 'Вы' : item.by ? 'Партнёр' : item.name || '';
-    const lines = s.fields.filter(f => f[0] !== 'name').map(([key, label, type]) => {
-      let v = item[key];
-      if (key === 'photo') return '';
-      if (key === 'link') return /^https?:\/\//i.test(v) ? `<a href="${safe(v)}" target="_blank">Перейти к рецепту</a>` : 'Ссылка: -';
-      if (type === 'date' && v) v = v.split('-').reverse().join('.');
-      if (type === 'bolts') v = '⚡'.repeat(Number(v) || 0);
-      if (screen === 'places') return safe(label + ': ' + (v || '-'));
-      return v ? safe(label + ': ' + v) : '';
-    }).filter(Boolean);
-    if (screen === 'lists') lines.push(safe((item.type === 'Идеи' ? '💡 Идея от: ' : 'Добавлено: ') + (nick || '-')));
-    return `<article class="card ${item.done ? 'done' : ''}">
-      ${s.check ? `<button onclick="toggle(${i})">${item.done ? '✓' : '○'}</button>` : ''}
-      ${item.photo ? `<img src="${safe(item.photo)}" alt="фото">` : ''}
-      ${screen === 'mood' && who && who.avatar ? `<img src="${safe(who.avatar)}" alt="">` : ''}
-      <div><b>${safe(screen === 'mood' ? nick : item.name)}</b><br>${lines.join('<br>')}</div>
-      <button onclick="removeItem(${i})">✕</button></article>`;
-  }).join('');
+  if (screen === 'photos') { el.innerHTML = photosScreen(items); filterWalks(); sortWalks(); return; }
+  if (s.filters && !s.filters.includes(filters[screen])) filters[screen] = s.filters[0];
+  const chips = s.filters ? `<div class="chips">${s.filters.map((f, i) =>
+    `<button class="${f === filters[screen] ? 'on' : ''}" onclick="pick(${i})">${f}</button>`).join('')}</div>` : '';
+  const shown = items.filter(item => matches(screen, item, filters[screen]));
+  const search = ['places', 'recipes'].includes(screen) ? '<input type="search" placeholder="Поиск" oninput="searchCards(this.value)">' : '';
+  const form = formHtml(screen);
+  el.innerHTML = `<img class="banner" src="${BANNERS[screen]}" alt=""><h1>${s.title}</h1>${search}${chips}
+    <div>${shown.map(item => card(screen, item)).join('') || '<p>Пока пусто ♡</p>'}</div>
+    ${s.add && screen !== 'lists' ? `<details><summary>＋ ${s.add}</summary>${form}</details>` : form}
+    <img class="flowers" src="field.jpg" alt="">`;
+}
 
-  const inputs = s.fields.map(([name, label, type, options]) => {
-    if (type === 'select') return `<label>${label}<select name="${name}">${options.map(o => `<option>${o}</option>`).join('')}</select></label>`;
+const filters = {};
+function pick(i) { filters[current] = SECTIONS[current].filters[i]; show(current); }
+function matches(screen, item, filter) {
+  if (screen === 'lists') return (item.type || 'Покупки') === filter;
+  if (!filter || filter === 'Все') return true;
+  if (filter === 'Избранное ♥') return item.fav;
+  if (filter === 'Выполнено' || filter === 'Уже посетили' || filter === 'Приготовили вместе') return item.done;
+  if (filter === 'Отложено') return item.later && !item.done;
+  return !item.done && !item.later;
+}
+function searchCards(text) {
+  for (const c of document.querySelectorAll('.card')) c.hidden = !c.textContent.toLowerCase().includes(text.trim().toLowerCase());
+}
+const ru = date => date ? date.split('-').reverse().join('.') : '-';
+function nickOf(id) {
+  return profiles[id] ? profiles[id].nickname : id === session.user.id ? 'Вы' : id ? 'Партнёр' : '-';
+}
+
+function card(screen, item) {
+  const s = SECTIONS[screen], who = profiles[item.by];
+  const lines = s.fields.filter(f => !['name', 'photo', 'remind', 'type'].includes(f[0])).map(([key, label, type]) => {
+    let v = item[key];
+    if (key === 'link') return /^https?:\/\//i.test(v) ? `<a href="${safe(v)}" target="_blank">Перейти к рецепту</a>` : 'Нет ссылки';
+    if (type === 'date' && v) v = ru(v);
+    if (type === 'bolts') v = '⚡'.repeat(Number(v) || 0);
+    if (screen === 'places' && key !== 'note') return safe(label + ': ' + (v || '-'));
+    return v ? safe((key === 'note' ? '' : label + ': ') + v) : '';
+  }).filter(Boolean);
+  if (screen === 'lists') lines.push(safe((item.type === 'Идеи' ? '💡 Идея от: ' : 'Добавлено: ') + nickOf(item.by)));
+  const state = screen === 'places' ? (item.done ? 'Хотим посетить' : 'Уже посетили') : screen === 'recipes' ? (item.done ? 'Хотим приготовить' : 'Приготовили вместе') : '';
+  const menu = `<details class="more"><summary aria-label="Меню">⋮</summary><div>
+    ${screen !== 'mood' ? `<button onclick="editItem('${item.id}')">Редактировать</button>` : ''}
+    ${state ? `<button onclick="toggle('${item.id}')">${state}</button>` : ''}
+    ${screen === 'tasks' ? `<button onclick="change('${item.id}', { later: ${!item.later} })">${item.later ? 'Вернуть в планы' : 'Отложить'}</button>` : ''}
+    <button onclick="removeItem('${item.id}')">Удалить</button></div></details>`;
+  return `<article class="card ${s.check && item.done ? 'done' : ''}">
+    ${s.check ? `<button onclick="toggle('${item.id}')" aria-label="Выполнено">${item.done ? '✓' : '○'}</button>` : ''}
+    ${item.photo ? `<img src="${safe(item.photo)}" alt="фото">` : ''}
+    ${screen === 'mood' && who && who.avatar ? `<img src="${safe(who.avatar)}" alt="">` : ''}
+    <div><b>${safe(screen === 'mood' ? nickOf(item.by) : item.name)}</b><br>${lines.join('<br>')}</div>
+    ${s.fav ? heart(item) : ''}${menu}</article>`;
+}
+function heart(item) {
+  return `<button class="icon" aria-label="Избранное" onclick="change('${item.id}', { fav: ${!item.fav} })">${item.fav ? '♥' : '♡'}</button>`;
+}
+
+function formHtml(screen, old = {}) {
+  const editing = Boolean(old.id);
+  const inputs = SECTIONS[screen].fields.map(([name, label, type, options]) => {
+    if (type === 'select') {
+      const value = old[name] || (screen === 'lists' ? filters.lists : '');
+      return `<label>${label}<select name="${name}">${(typeof options === 'function' ? options() : options)
+        .map(o => `<option ${o === value ? 'selected' : ''}>${safe(o)}</option>`).join('')}</select></label>`;
+    }
     if (type === 'faces') return `<div class="faces">${options.map(([text, face]) =>
       `<label><input type="radio" name="${name}" value="${text}" ${text === 'Нормально' ? 'checked' : ''}><span>${face}</span>${text}</label>`).join('')}</div>`;
     if (type === 'bolts') return `<label>${label}</label><div class="bolts">${[1, 2, 3, 4, 5].map(n =>
       `<label><input type="radio" name="${name}" value="${n}" aria-label="${n} из 5" ${n === 3 ? 'checked' : ''}><span>⚡</span></label>`).join('')}</div>`;
-    const extra = type === 'file' ? 'accept="image/*"' : '';
-    const required = name === 'name' || (screen === 'tasks' && name === 'date') ? 'required' : '';
-    return `<label>${label}<input name="${name}" type="${type}" ${extra} ${required}></label>`;
+    const file = type === 'file' || type === 'files';
+    const required = name === 'name' || (!editing && (type === 'files' || (name === 'date' && ['tasks', 'photos'].includes(screen))));
+    const hint = screen === 'mood' && name === 'note' ? 'placeholder="Например: немного тревожно, но всё хорошо ♡"' : '';
+    return `<label>${label}<input name="${name}" type="${file ? 'file' : type}" ${file ? 'accept="image/*"' : `value="${safe(old[name])}"`}
+      ${type === 'files' ? 'multiple' : ''} ${hint} ${required ? 'required' : ''}></label>`;
   }).join('');
-
-  el.innerHTML = `<img class="banner" src="${BANNERS[screen]}" alt=""><h1>${s.title}</h1>
-    <div class="${s.grid ? 'grid' : ''}">${cards || '<p>Пока пусто ♡</p>'}</div>
-    <form onsubmit="addItem(event)">${inputs}<button class="big">${screen === 'mood' ? 'Сохранить' : '＋ Добавить'}</button></form>
-    <img class="flowers" src="field.jpg" alt="">`;
+  const label = editing || screen === 'mood' || screen === 'photos' ? 'Сохранить' : '＋ Добавить';
+  return `<form data-section="${screen}" data-id="${old.id || ''}" onsubmit="addItem(event)">${inputs}<button class="big">${label}</button></form>`;
+}
+function find(id) {
+  for (const section in data) {
+    const item = data[section].find(i => i.id === id);
+    if (item) return { section, item };
+  }
+}
+function editItem(id) {
+  const { section, item } = find(id);
+  document.getElementById('screen').innerHTML = `<h1>Редактировать</h1>${formHtml(section, item)}
+    <button class="big" onclick="show(current)">Отмена</button>`;
+  scrollTo(0, 0);
 }
 
-function photosScreen(items) {
-  const walks = items.map((w, i) => {
-    const photos = w.photos || [w.photo];
-    const date = w.date ? w.date.split('-').reverse().join('.') : '-';
-    return `<article class="walk" data-name="${safe((w.name || '').toLowerCase())}" data-date="${safe(w.date)}">
-      <b>${safe(w.name || 'Прогулка')}</b> · ${date}
-      <div class="grid">${photos.map(p => `<img src="${safe(p)}" alt="фото" loading="lazy">`).join('')}</div>
-      <button onclick="removeItem(${i})">Удалить прогулку</button></article>`;
+/* ===== ГЛАВНАЯ: день, избранное, календарь, история ===== */
+function day(offset = 0) {
+  const d = new Date(); d.setDate(d.getDate() + offset);
+  return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+function plans() {
+  return [...(data.places || []), ...(data.tasks || [])].filter(i => i.date && !i.done && !i.later)
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+function dayCard() {
+  const moods = [];
+  for (const m of data.mood || []) if (!moods.some(x => x.by === m.by)) moods.push(m);
+  const remind = (data.tasks || []).filter(t => !t.done && !t.later && t.remind !== 'Не напоминать' &&
+    (t.date === day() || (t.remind === 'За день' && t.date === day(1))));
+  return `<div class="day"><b>Сегодня, ${new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}</b>
+    ${remind.map(t => `<p>🔔 ${t.date === day() ? 'Сегодня' : 'Завтра'} вы собирались: ${safe(t.name)} ♡</p>`).join('')}
+    ${moods.map(m => `<p>${m.by === session.user.id ? 'Твоё настроение' : 'Настроение: ' + safe(nickOf(m.by))} — ${safe(m.mood)} ${'⚡'.repeat(Number(m.energy) || 0)}</p>`).join('')}
+    ${plans().filter(p => p.date >= day()).slice(0, 3).map(p => `<p>♡ ${ru(p.date)} ${safe(p.name)} ${safe(p.time)}</p>`).join('')}
+    </div>
+    <div class="quick"><button onclick="show('fav')">♥ Избранное</button><button onclick="show('calendar')">📅 Календарь</button>
+      <button onclick="show('history')">🕘 История</button><button onclick="randomIdea()">✨ Случайная идея</button></div>`;
+}
+function randomIdea() {
+  const all = [...(data.places || []).filter(i => !i.done).map(i => 'Сегодня можно сходить: ' + i.name),
+    ...(data.recipes || []).filter(i => !i.done).map(i => 'Сегодня можно приготовить: ' + i.name)];
+  message(all.length ? all[Math.floor(Math.random() * all.length)] + ' ♡' : 'Сначала добавьте места или рецепты');
+}
+function favScreen() {
+  const part = key => {
+    const list = (data[key] || []).filter(i => i.fav);
+    return list.length ? `<h3>${SECTIONS[key].title}</h3>` + list.map(i => key === 'photos' ? walkHtml(i) : card(key, i)).join('') : '';
+  };
+  return `<h1>Избранное</h1>${['places', 'recipes', 'photos'].map(part).join('') || '<p>Нажимайте ♡ на местах, рецептах и прогулках.</p>'}`;
+}
+let month = day().slice(0, 7);
+function turn(step) {
+  const [y, m] = month.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + step, 1));
+  month = d.toISOString().slice(0, 7);
+  show('calendar');
+}
+function calendarScreen() {
+  const [y, m] = month.split('-').map(Number);
+  const events = [...(data.places || []), ...(data.tasks || []), ...(data.photos || [])]
+    .filter(i => (i.date || '').startsWith(month)).sort((a, b) => a.date.localeCompare(b.date));
+  const blanks = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+  const cells = Array.from({ length: new Date(y, m, 0).getDate() }, (_, n) => {
+    const date = month + '-' + String(n + 1).padStart(2, '0');
+    return `<span class="${events.some(e => e.date === date) ? 'has' : ''} ${date === day() ? 'today' : ''}">${n + 1}</span>`;
   }).join('');
+  return `<h1>Календарь</h1>
+    <div class="quick"><button onclick="turn(-1)">‹ Назад</button><button onclick="turn(1)">Вперёд ›</button></div>
+    <h3>${new Date(y, m - 1, 1).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })}</h3>
+    <div class="month">${['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map(d => `<b>${d}</b>`).join('')}${'<span></span>'.repeat(blanks)}${cells}</div>
+    ${events.map(e => `<p>♡ ${ru(e.date)} — ${safe(e.name)}</p>`).join('') || '<p>В этом месяце пока ничего</p>'}`;
+}
+function historyScreen() {
+  const done = [...['places', 'recipes', 'tasks'].flatMap(k => (data[k] || []).filter(i => i.done).map(i => ({ date: i.doneAt || i.date, name: i.name }))),
+    ...(data.photos || []).map(i => ({ date: i.date, name: 'Прогулка: ' + i.name }))]
+    .filter(i => i.date && i.date <= day()).sort((a, b) => b.date.localeCompare(a.date));
+  let last = '';
+  return '<h1>Что мы делали вместе</h1>' + (done.map(i => {
+    const [y, m] = i.date.split('-').map(Number);
+    const title = new Date(y, m - 1, 1).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
+    const head = title === last ? '' : `<h3>${last = title}</h3>`;
+    return head + `<p>♡ ${ru(i.date)} — ${safe(i.name)}</p>`;
+  }).join('') || '<p>Здесь появятся выполненные дела и прогулки</p>');
+}
+
+function walkHtml(w) {
+  const photos = w.photos || [w.photo];
+  return `<article class="walk" data-name="${safe((w.name || '').toLowerCase())}" data-date="${safe(w.date)}" data-fav="${w.fav ? 1 : ''}">
+    <b>${safe(w.name || 'Прогулка')}</b> · ${ru(w.date)}${w.place ? ' · ' + safe(w.place) : ''}
+    ${w.note ? `<p>${safe(w.note)}</p>` : ''}
+    <div class="grid">${photos.map((p, n) => `<img src="${safe(p)}" alt="фото" loading="lazy" onclick="view('${w.id}', ${n})">`).join('')}</div>
+    ${heart(w)} <button class="icon" onclick="editItem('${w.id}')">Изменить</button> <button class="icon" onclick="removeItem('${w.id}')">Удалить</button></article>`;
+}
+function view(id, n) {
+  const w = find(id).item, box = document.getElementById('viewer');
+  box.innerHTML = `<img src="${safe((w.photos || [w.photo])[n])}" alt="фото"><p><b>${safe(w.name)}</b><br>${ru(w.date)} ${safe(w.place)}<br>${safe(w.note)}</p><small>Нажмите, чтобы закрыть</small>`;
+  box.hidden = false;
+}
+let onlyFav = false;
+function photosScreen(items) {
+  const walks = items.map(walkHtml).join('');
   return `<img class="banner" src="stars.jpg" alt=""><h1>Наши фото</h1>
-    <details><summary>＋ Добавить фото с прогулки</summary>
-      <form onsubmit="addItem(event)">
-        <label>Название прогулки<input name="name" required></label>
-        <label>Дата<input name="date" type="date" required></label>
-        <label>Фото (от 1 до 10)<input name="photos" type="file" accept="image/*" multiple required></label>
-        <button class="big">Сохранить</button>
-      </form>
-    </details>
+    <details><summary>＋ Добавить фото с прогулки</summary>${formHtml('photos')}</details>
+    <div class="chips"><button onclick="onlyFav = !onlyFav; show('photos')" class="${onlyFav ? 'on' : ''}">Избранное ♥</button></div>
     <input id="search" type="search" placeholder="Найти прогулку" oninput="filterWalks()">
     <label>Дата прогулки<input id="day" type="date" oninput="filterWalks()"></label>
     <select id="order" aria-label="Сортировка" onchange="sortWalks()"><option value="date">Сначала новые</option><option value="name">По названию</option></select>
@@ -324,7 +475,7 @@ function photosScreen(items) {
 function filterWalks() {
   const text = document.getElementById('search').value.trim().toLowerCase(), day = document.getElementById('day').value;
   for (const w of document.querySelectorAll('.walk'))
-    w.hidden = !w.dataset.name.includes(text) || (day && w.dataset.date !== day);
+    w.hidden = !w.dataset.name.includes(text) || (day && w.dataset.date !== day) || (onlyFav && !w.dataset.fav);
 }
 function sortWalks() {
   const by = document.getElementById('order').value, box = document.getElementById('walks');
@@ -370,16 +521,6 @@ function settingsScreen() {
   const old = oldData() ? '<button class="big" onclick="moveOld()">Перенести старые записи с этого телефона</button>' : '';
   return `<h1>Аккаунт</h1>${profile}${invite}${old}
     <button class="big" onclick="run(async () => {})">Обновить записи</button>${exit}`;
-}
-
-// Невыполненные дела с ближайшими датами на главной
-function reminders() {
-  const d = new Date();
-  const today = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  const soon = (data.tasks || []).filter(t => !t.done && t.date >= today)
-    .sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
-  return soon.length ? '<h3>Скоро</h3>' + soon.map(t =>
-    `<p>♡ ${safe(t.name)}: ${t.date.split('-').reverse().join('.')} ${safe(t.time)}</p>`).join('') : '';
 }
 
 /* ===== ДЕЙСТВИЯ ===== */
@@ -443,24 +584,27 @@ function moveOld() {
 
 async function addItem(event) {
   event.preventDefault();
-  const form = event.target, section = current, item = {};
+  const form = event.target, { section, id } = form.dataset;
   const button = form.querySelector('button');
-  if (section === 'photos' && form.elements.photos.files.length > 10) return message('Можно выбрать не больше 10 фото');
-  item.by = session.user.id;
+  if (form.elements.photos && form.elements.photos.files.length > 10) return message('Можно выбрать не больше 10 фото');
+  let item = { by: session.user.id };
+  if (id) { const { id: _, ...old } = find(id).item; item = old; }
   button.disabled = true;
   try {
     for (const [name, , type] of SECTIONS[section].fields) {
       const input = form.elements[name];
-      if (type === 'files') item[name] = await Promise.all([...input.files].map(shrink));
-      else if (type !== 'file') item[name] = input.value.trim();
-      else if (input.files[0]) item[name] = await shrink(input.files[0]);
+      if (type === 'files') { if (input.files.length) item[name] = await Promise.all([...input.files].map(shrink)); }
+      else if (type === 'file') { if (input.files[0]) item[name] = await shrink(input.files[0]); }
+      else item[name] = input.value.trim();
     }
-    await api('/rest/v1/items', 'POST', { couple_id: couple.id, section, data: item });
+    if (id) await api('/rest/v1/items?id=eq.' + id, 'PATCH', { data: item });
+    else await api('/rest/v1/items', 'POST', { couple_id: couple.id, section, data: item });
   } catch (e) {
-    alert('Не получилось добавить: ' + (e.message || 'фото не открылось'));
+    alert('Не получилось сохранить: ' + (e.message || 'фото не открылось'));
     button.disabled = false; // введённое остаётся в форме
     return;
   }
+  if (section === 'lists') filters.lists = item.type;
   run(async () => {});
 }
 
@@ -482,13 +626,15 @@ function shrink(file) {
   });
 }
 
-function toggle(i) {
-  const { id, ...item } = data[current][i];
-  item.done = !item.done;
-  run(() => api('/rest/v1/items?id=eq.' + id, 'PATCH', { data: item }));
+function change(id, changes) {
+  const { id: _, ...item } = find(id).item;
+  run(() => api('/rest/v1/items?id=eq.' + id, 'PATCH', { data: { ...item, ...changes } }));
 }
-function removeItem(i) {
-  const id = data[current][i].id;
+function toggle(id) {
+  const done = !find(id).item.done;
+  change(id, { done, later: false, doneAt: done ? day() : '' });
+}
+function removeItem(id) {
   if (confirm('Удалить?')) run(() => api('/rest/v1/items?id=eq.' + id, 'DELETE'));
 }
 
