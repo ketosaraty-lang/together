@@ -355,7 +355,7 @@ function card(screen, item) {
     if (key === 'link') return /^https?:\/\//i.test(v) ? `<a href="${safe(v)}" target="_blank">Перейти к рецепту</a>` : 'Нет ссылки';
     if (type === 'date' && v) v = ru(v);
     if (type === 'bolts') v = '⚡'.repeat(Number(v) || 0);
-    if (screen === 'places' && key !== 'note') return safe(label + ': ' + (v || '-'));
+    if ((screen === 'places' && key !== 'note') || (screen === 'tasks' && key === 'date')) return safe(label + ': ' + (v || '-'));
     return v ? safe((key === 'note' ? '' : label + ': ') + v) : '';
   }).filter(Boolean);
   if (screen === 'lists') lines.push(safe((item.type === 'Идеи' ? '💡 Идея от: ' : 'Добавлено: ') + nickOf(item.by)));
@@ -389,7 +389,7 @@ function formHtml(screen, old = {}) {
     if (type === 'bolts') return `<label>${label}</label><div class="bolts">${[1, 2, 3, 4, 5].map(n =>
       `<label><input type="radio" name="${name}" value="${n}" aria-label="${n} из 5" ${n === 3 ? 'checked' : ''}><span>⚡</span></label>`).join('')}</div>`;
     const file = type === 'file' || type === 'files';
-    const required = name === 'name' || (!editing && (type === 'files' || (name === 'date' && ['tasks', 'photos'].includes(screen))));
+    const required = name === 'name' || (!editing && (type === 'files' || (name === 'date' && screen === 'photos')));
     const hint = screen === 'mood' && name === 'note' ? 'placeholder="Например: немного тревожно, но всё хорошо ♡"' : '';
     return `<label>${label}<input name="${name}" type="${file ? 'file' : type}" ${file ? 'accept="image/*"' : `value="${safe(old[name])}"`}
       ${type === 'files' ? 'multiple' : ''} ${hint} ${required ? 'required' : ''}></label>`;
