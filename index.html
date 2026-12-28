@@ -5,24 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Together">
-<meta name="theme-color" content="#FBF1E4">
+<meta name="theme-color" content="#38251C">
 <title>Together</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Cormorant+Garamond:wght@500;600&display=swap">
 <style>
 /* ===== ШРИФТ: файл driagwa.ttf должен лежать рядом с index.html ===== */
 @font-face { font-family: "Driagwa"; src: url("driagwa.ttf"); font-display: swap; }
 
-/* ===== ПАЛИТРА «ПЕРСИКОВОЕ НЕБО»: меняйте здесь ===== */
+/* ===== ПАЛИТРА «ТЁМНЫЙ ЗАКАТ»: меняйте здесь ===== */
 :root {
-  --fon: #FBF1E4;        /* сливочный фон */
-  --fon-niz: #F6DCC4;    /* персиковый низ фона */
-  --karta: #FFF9F1;      /* карточки и поля */
-  --ramka: #E8B48A;      /* обводка */
-  --knopka: #F0A060;     /* абрикосовые кнопки */
-  --nazhato: #DD8748;
-  --tekst: #33475B;      /* тёмно-синий текст */
-  --podpis: #55708A;     /* пыльно-голубые подписи */
-  --aktiv: #B85A24;      /* активная вкладка */
+  --fon: #38251C;        /* тёмный шоколад */
+  --fon-niz: #563A29;    /* кофейный низ фона */
+  --karta: #563A29;      /* карточки и поля */
+  --ramka: #A65E2E;      /* обводка */
+  --knopka: #D9A066;     /* карамельные кнопки */
+  --nazhato: #A65E2E;
+  --tekst: #F4D6B0;      /* сливочный текст */
+  --podpis: #D9B58C;     /* подписи */
+  --aktiv: #F2B968;      /* активная вкладка */
   --accent: var(--knopka);
 }
 * { box-sizing: border-box; }
@@ -108,6 +108,11 @@ summary { cursor: pointer; padding: 14px; border-radius: 14px; background: var(-
 #viewer img { max-width: 100%; max-height: 70vh; border-radius: 14px; }
 /* ===== ФОН ВСЕХ РАЗДЕЛОВ: файл fon.jpg, прозрачность меняется в opacity ===== */
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: url("fon.jpg") center / cover no-repeat; opacity: .5; }
+/* Тёмный текст на светлых кнопках, светлый на тёмных */
+button, summary, .month .has { color: #38251C; }
+.menu, .chips button:not(.on), .more summary { color: var(--tekst); }
+nav button { color: var(--podpis); }
+nav button.active { color: var(--aktiv); }
 </style>
 </head>
 <body>
