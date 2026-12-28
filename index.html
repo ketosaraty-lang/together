@@ -113,6 +113,11 @@ button, summary, .month .has { color: #38251C; }
 .menu, .chips button:not(.on), .more summary { color: var(--tekst); }
 nav button { color: var(--podpis); }
 nav button.active { color: var(--aktiv); }
+/* Верх главной без картинки: высота меняется в height */
+.hero { height: 130px; }
+.hero::after { display: none; }
+.hero .fly:first-of-type { top: 28px !important; }
+.hero .fly:last-of-type { top: 88px !important; }
 </style>
 </head>
 <body>
@@ -272,8 +277,7 @@ function show(screen) {
   const el = document.getElementById('screen');
 
   if (screen === 'home') {
-    el.innerHTML = `<div class="hero"><img src="field.jpg" alt="Закат над полем ромашек">
-        <h1 class="logo">Together ♡</h1>
+    el.innerHTML = `<div class="hero"><h1 class="logo">Together ♡</h1>
         <span class="fly" style="right:48px;top:110px">${BUTTERFLY}</span><span class="fly" style="left:36px;top:130px">✦</span></div>` +
       MENU.map(([key, picture, hint]) =>
         `<button class="big menu" onclick="show('${key}')">${picture}
